@@ -1,0 +1,11 @@
+{% load amazed %}
+<a href="{{ a.get_absolute_url }}" class="card pop article-card">
+  <div class="thumb"{% if not a.cover %} style="{% art_style a %}"{% endif %}>
+    {% if a.cover %}<img src="{{ a.cover.url }}" alt="{{ a.cover_alt }}" loading="lazy">{% endif %}
+  </div>
+  <div class="card-body">
+    <div class="meta"><span class="pill" style="background:{{ a.topic.color }};color:{{ a.topic.color|text_on }}">{{ a.topic.name }}</span><span>{{ a.read_minutes }} min read</span></div>
+    <h3>{{ a.title }}</h3>
+    <p>{{ a.excerpt }}</p>
+  </div>
+</a>

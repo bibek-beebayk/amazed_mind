@@ -1,0 +1,59 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Amazed Mind - Amazing facts and stories that blow your mind{% endblock %}</title>
+<meta name="description" content="{% block description %}Amazing facts and mind-blowing stories explained simply.{% endblock %}">
+<meta property="og:site_name" content="Amazed Mind">
+<meta property="og:title" content="{% block og_title %}Amazed Mind{% endblock %}">
+<meta property="og:description" content="{% block og_description %}Amazing facts and mind-blowing stories explained simply.{% endblock %}">
+<meta property="og:type" content="{% block og_type %}website{% endblock %}">
+<meta property="og:url" content="{{ SITE_URL }}{{ request.path }}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="application/rss+xml" title="Amazed Mind" href="{% url 'feed' %}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/main.css' %}">
+{% block head %}{% endblock %}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+  <header class="site-header">
+    <a href="{% url 'home' %}" class="logo">{% include "partials/mascot.html" with size=40 %}<span>Amazed Mind</span></a>
+    <nav class="main-nav" id="main-nav" aria-label="Main">
+      <a href="{% url 'home' %}"{% if request.resolver_match.url_name == 'home' %} aria-current="page"{% endif %}>Stories</a>
+      <a href="{% url 'topic_list' %}"{% if 'topic' in request.resolver_match.url_name %} aria-current="page"{% endif %}>Topics</a>
+      <a href="{% url 'watch' %}"{% if request.resolver_match.url_name == 'watch' %} aria-current="page"{% endif %}>Watch</a>
+      <a href="{% url 'about' %}"{% if request.resolver_match.url_name == 'about' %} aria-current="page"{% endif %}>About</a>
+      <a href="#newsletter" class="btn btn-yellow nav-cta">Get the newsletter</a>
+    </nav>
+    <div class="header-actions">
+      <a href="{% url 'search' %}" class="icon-btn" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a>
+      <button class="icon-btn menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </header>
+
+  {% if messages %}<div class="messages" role="status">{% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+
+  <main id="main">{% block content %}{% endblock %}</main>
+</div>
+
+<footer class="site-footer">
+  <div class="wrap footer-in">
+    <div class="footer-brand">Amazed Mind</div>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="{% url 'home' %}">Stories</a><a href="{% url 'topic_list' %}">Topics</a><a href="{% url 'watch' %}">Watch</a>
+      <a href="{{ SOCIAL.youtube }}" rel="noopener">YouTube</a><a href="{{ SOCIAL.instagram }}" rel="noopener">Instagram</a>
+      <a href="{{ SOCIAL.tiktok }}" rel="noopener">TikTok</a><a href="{{ SOCIAL.facebook }}" rel="noopener">Facebook</a>
+      <a href="{% url 'feed' %}">RSS</a>
+    </nav>
+    <div class="footer-small">@amazedmind2020 · &copy; Amazed Mind</div>
+  </div>
+</footer>
+<script src="{% static 'js/main.js' %}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

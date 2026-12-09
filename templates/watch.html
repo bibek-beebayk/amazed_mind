@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Watch - Amazed Mind{% endblock %}
+{% block content %}
+<section class="banner" style="background:#FF6B5E"><h1>Watch</h1><p>Prefer to watch? Our videos on YouTube.</p>
+<a class="btn btn-yellow" href="{{ SOCIAL.youtube }}" rel="noopener">Open our channel</a></section>
+<div class="grid">{% for v in page %}{% include "partials/video_card.html" %}{% empty %}<p>No videos yet.</p>{% endfor %}</div>
+{% include "partials/pagination.html" with qs="" %}
+{% endblock %}

@@ -1,0 +1,83 @@
+from django.conf import settings
+from django.core.paginator import Paginator
+from django.db import connection
+from django.db.models import F, Q
+from django.shortcuts import get_object_or_404, render
+from django.utils import timezone
+
+from .models import Article, Fact, Topic, Video
+
+QUICK_MAX_MINUTES = 4
+
+
+def home(request):
+    qs = Article.published.select_related("topic")
+    featured = qs.filter(is_featured=True).first() or qs.first()
+    latest = qs.exclude(pk=featured.pk) if featured else qs
+    today = timezone.localdate()
+    fact = Fact.objects.filter(show_on=today).first() or Fact.objects.filter(show_on__isnull=True).first() \
+        or Fact.objects.first()
+    return render(request, "home.html", {
+        "featured": featured,
+        "fact": fact,
+        "quick": qs.filter(read_minutes__lte=QUICK_MAX_MINUTES)[:4],
+        "latest": latest[:6],
+        "popular": qs.order_by("-views")[:5],
+        "videos": Video.objects.filter(is_short=False)[:3],
+    })
+
+
+def article_detail(request, slug):
+    article = get_object_or_404(Article.published.select_related("topic", "related_video"), slug=slug)
+    Article.objects.filter(pk=article.pk).update(views=F("views") + 1)
+    html, toc = article.render()
+    related = Article.published.filter(topic=article.topic).exclude(pk=article.pk).select_related("topic")[:3]
+    return render(request, "article_detail.html", {
+        "article": article, "body_html": html, "toc": toc, "related": related,
+    })
+
+
+def topic_list(request):
+    return render(request, "topic_list.html", {"topics": Topic.objects.all()})
+
+
+def topic_detail(request, slug):
+    topic = get_object_or_404(Topic, slug=slug)
+    sort = request.GET.get("sort", "all")
+    qs = Article.published.filter(topic=topic).select_related("topic")
+    if sort == "popular":
+        qs = qs.order_by("-views", "-published_at")
+    elif sort == "quick":
+        qs = qs.filter(read_minutes__lte=QUICK_MAX_MINUTES)
+    page = Paginator(qs, 12).get_page(request.GET.get("page"))
+    chips = [("all", "All"), ("new", "Newest"), ("popular", "Most read"), ("quick", "Quick reads")]
+    return render(request, "topic_detail.html", {"topic": topic, "page": page, "sort": sort, "chips": chips})
+
+
+def watch(request):
+    page = Paginator(Video.objects.all(), 12).get_page(request.GET.get("page"))
+    return render(request, "watch.html", {"page": page})
+
+
+def about(request):
+    return render(request, "about.html")
+
+
+def search(request):
+    q = request.GET.get("q", "").strip()
+    results = Article.published.none()
+    if q:
+        base = Article.published.select_related("topic")
+        if connection.vendor == "postgresql":
+            from django.contrib.postgres.search import SearchQuery, SearchRank, SearchVector
+            vector = SearchVector("title", weight="A") + SearchVector("excerpt", weight="B") + SearchVector("body", weight="C")
+            query = SearchQuery(q)
+            results = base.annotate(rank=SearchRank(vector, query)).filter(rank__gt=0.0).order_by("-rank")
+        else:  # SQLite fallback for local development
+            results = base.filter(Q(title__icontains=q) | Q(excerpt__icontains=q) | Q(body__icontains=q))
+    page = Paginator(results, 12).get_page(request.GET.get("page"))
+    return render(request, "search.html", {"q": q, "page": page})
+
+
+def not_found(request, exception):
+    return render(request, "404.html", status=404)

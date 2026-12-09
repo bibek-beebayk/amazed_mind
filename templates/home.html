@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load amazed %}
+{% block content %}
+{% if featured %}
+<section class="hero">
+  <a href="{{ featured.get_absolute_url }}" class="card pop hero-main">
+    <div class="thumb hero-thumb"{% if not featured.cover %} style="{% art_style featured %}"{% endif %}>{% if featured.cover %}<img src="{{ featured.cover.url }}" alt="{{ featured.cover_alt }}">{% endif %}</div>
+    <div class="card-body">
+      <div class="meta"><span class="pill" style="background:{{ featured.topic.color }};color:{{ featured.topic.color|text_on }}">{{ featured.topic.name }}</span><span>Featured · {{ featured.read_minutes }} min read</span></div>
+      <h1>{{ featured.title }}</h1>
+      <p>{{ featured.excerpt }}</p>
+    </div>
+  </a>
+  <div class="hero-side">
+    {% if fact %}<div class="card fact"><div class="eyebrow">FACT OF THE DAY</div><p>{{ fact.text }}</p>{% if fact.source_url %}<a href="{{ fact.source_url }}" rel="noopener">Source</a>{% endif %}</div>{% endif %}
+    {% if quick %}<div class="card box"><h2>Quick reads</h2><ul class="plain">{% for a in quick %}<li><a href="{{ a.get_absolute_url }}">{{ a.title }}</a><span class="muted"> · {{ a.read_minutes }} min</span></li>{% endfor %}</ul></div>{% endif %}
+  </div>
+</section>
+{% else %}
+<section class="banner"><h1>Welcome to Amazed Mind</h1><p>No stories yet. Run <code>python manage.py seed_demo</code> or add one in the admin.</p></section>
+{% endif %}
+
+<div class="chips topic-chips" aria-label="Topics">{% for t in nav_topics %}<a class="pill big-pill" style="background:{{ t.color }};color:{{ t.color|text_on }}" href="{{ t.get_absolute_url }}">{{ t.name }}</a>{% endfor %}</div>
+
+<div class="layout">
+  <section class="layout-main">
+    <h2 class="section-title">Latest stories</h2>
+    <div class="stack">{% for a in latest %}{% include "partials/article_card.html" %}{% endfor %}</div>
+  </section>
+  <aside class="sidebar">
+    <form class="card box searchbox" method="get" action="{% url 'search' %}" role="search">
+      <label class="sr-only" for="side-q">Search stories</label>
+      <input id="side-q" class="input" type="search" name="q" placeholder="Search stories">
+    </form>
+    <div class="card box"><h3>Most read</h3><ol class="popular">{% for a in popular %}<li><a href="{{ a.get_absolute_url }}">{{ a.title }}</a></li>{% endfor %}</ol></div>
+    <div class="card box about-box">{% include "partials/mascot.html" with size=56 %}<p><b>Amazed Mind</b> turns amazing facts into stories you can read in minutes.</p><a href="{% url 'about' %}">About us</a></div>
+  </aside>
+</div>
+
+{% if videos %}
+<section class="watch-strip">
+  <div class="strip-head"><div><div class="eyebrow">PREFER TO WATCH?</div><h2>Our latest videos</h2></div><a class="btn btn-yellow" href="{% url 'watch' %}">All videos</a></div>
+  <div class="grid">{% for v in videos %}{% include "partials/video_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+
+<section class="section" id="newsletter">{% include "partials/newsletter_box.html" with idsuffix="home" %}</section>
+{% endblock %}

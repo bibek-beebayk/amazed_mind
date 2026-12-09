@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load amazed %}
+{% block title %}{{ article.title }} - Amazed Mind{% endblock %}
+{% block description %}{{ article.excerpt }}{% endblock %}
+{% block og_title %}{{ article.title }}{% endblock %}
+{% block og_description %}{{ article.excerpt }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block head %}
+{% if article.cover %}<meta property="og:image" content="{{ SITE_URL }}{{ article.cover.url }}">{% endif %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"{{ article.title|escapejs }}","description":"{{ article.excerpt|escapejs }}","datePublished":"{{ article.published_at|date:'c' }}","dateModified":"{{ article.updated_at|date:'c' }}","author":{"@type":"Organization","name":"Amazed Mind"},"publisher":{"@type":"Organization","name":"Amazed Mind"}}</script>
+{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb"><a href="{% url 'home' %}">Home</a> / <a href="{{ article.topic.get_absolute_url }}">{{ article.topic.name }}</a></nav>
+<div class="layout article-layout">
+  <article class="layout-main">
+    <header class="article-head">
+      <div class="meta"><a class="pill" style="background:{{ article.topic.color }};color:{{ article.topic.color|text_on }}" href="{{ article.topic.get_absolute_url }}">{{ article.topic.name }}</a><span>{{ article.read_minutes }} min read · {{ article.published_at|date:"M Y" }}</span></div>
+      <h1>{{ article.title }}</h1>
+      <p class="lede">{{ article.excerpt }}</p>
+    </header>
+    <div class="card hero-art thumb"{% if not article.cover %} style="{% art_style article %}" role="img" aria-label="Decorative illustration"{% endif %}>{% if article.cover %}<img src="{{ article.cover.url }}" alt="{{ article.cover_alt }}">{% endif %}</div>
+
+    {% if toc %}
+    <details class="card box toc-mobile"><summary>On this page</summary><ol>{% for id, name in toc %}<li><a href="#{{ id }}">{{ name }}</a></li>{% endfor %}</ol></details>
+    {% endif %}
+
+    <div class="prose dropcap">{{ body_html|safe }}</div>
+
+    {% if article.widget == "birthday" %}{% include "partials/widget_birthday.html" %}{% endif %}
+
+    {% if article.related_video %}
+    <a class="card video-embed" href="{{ article.related_video.watch_url }}" target="_blank" rel="noopener">
+      <div class="eyebrow">PREFER TO WATCH?</div><h3>{{ article.related_video.title }}</h3><span class="muted">Opens on YouTube</span>
+    </a>
+    {% endif %}
+
+    {% if article.takeaway_list %}
+    <h2 class="prose-h">Key takeaways</h2>
+    <ul class="takeaways">{% for t in article.takeaway_list %}<li>{{ t }}</li>{% endfor %}</ul>
+    {% endif %}
+
+    {% if article.source_list %}<div class="sources"><b>Sources</b><ul>{% for s in article.source_list %}<li>{{ s|urlize }}</li>{% endfor %}</ul></div>{% endif %}
+
+    <div class="author card">{% include "partials/mascot.html" with size=56 %}<div><b>Written by Amazed Mind</b><br>Found a mistake? Tell us and we will fix it.</div></div>
+
+    <div class="share" aria-label="Share">
+      {% with url=SITE_URL|add:article.get_absolute_url %}
+      <a class="btn" style="background:#8FBBFF" href="https://www.facebook.com/sharer/sharer.php?u={{ url|urlencode }}" target="_blank" rel="noopener">Facebook</a>
+      <a class="btn" style="background:#9BE27C" href="https://wa.me/?text={{ article.title|urlencode }}%20{{ url|urlencode }}" target="_blank" rel="noopener">WhatsApp</a>
+      <button class="btn btn-yellow" type="button" data-copy="{{ url }}">Copy link</button>
+      {% endwith %}
+    </div>
+  </article>
+
+  <aside class="sidebar sticky">
+    {% if toc %}<nav class="card box toc" aria-label="On this page"><h3>On this page</h3><ol>{% for id, name in toc %}<li><a href="#{{ id }}">{{ name }}</a></li>{% endfor %}</ol></nav>{% endif %}
+    <div id="newsletter">{% include "partials/newsletter_box.html" with idsuffix="article" %}</div>
+  </aside>
+</div>
+
+{% if related %}
+<section class="section"><h2 class="section-title">Keep reading</h2>
+<div class="grid">{% for a in related %}{% include "partials/article_card.html" %}{% endfor %}</div></section>
+{% endif %}
+{% endblock %}

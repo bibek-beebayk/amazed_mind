@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Search - Amazed Mind{% endblock %}
+{% block content %}
+<section class="banner" style="background:#8FBBFF"><h1>Search</h1>
+<form class="searchbar" method="get" action="{% url 'search' %}" role="search">
+  <label class="sr-only" for="q">Search stories</label>
+  <input id="q" class="input" type="search" name="q" value="{{ q }}" placeholder="Try &quot;paradox&quot; or &quot;Venus&quot;" autofocus>
+  <button class="btn btn-yellow" type="submit">Search</button>
+</form></section>
+{% if q %}<p class="muted">{{ page.paginator.count }} result{{ page.paginator.count|pluralize }} for &ldquo;{{ q }}&rdquo;</p>{% endif %}
+<div class="grid">{% for a in page %}{% include "partials/article_card.html" %}{% empty %}{% if q %}<p>Nothing found. Try another word.</p>{% endif %}{% endfor %}</div>
+{% include "partials/pagination.html" with qs="q="|add:q|add:"&" %}
+{% endblock %}

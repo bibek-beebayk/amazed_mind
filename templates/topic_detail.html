@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load amazed %}
+{% block title %}{{ topic.name }} - Amazed Mind{% endblock %}
+{% block description %}{{ topic.description }}{% endblock %}
+{% block og_title %}{{ topic.name }} - Amazed Mind{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb"><a href="{% url 'home' %}">Home</a> / <a href="{% url 'topic_list' %}">Topics</a> / {{ topic.name }}</nav>
+<section class="banner big" style="background:{{ topic.color }};color:{{ topic.color|text_on }}">
+  <div><div class="eyebrow">TOPIC</div><h1>{{ topic.name }}</h1><p>{{ topic.description }}</p></div>
+</section>
+<div class="layout">
+  <div class="layout-main">
+    <div class="toolbar">
+      <div class="chips">{% for key, label in chips %}<a class="chip{% if sort == key or key == 'all' and sort == 'new' %} active{% endif %}" href="?sort={{ key }}">{{ label }}</a>{% endfor %}</div>
+      <div class="muted">{{ page.paginator.count }} stor{{ page.paginator.count|pluralize:"y,ies" }}</div>
+    </div>
+    <div class="grid two">{% for a in page %}{% include "partials/article_card.html" %}{% empty %}<p>No stories here yet.</p>{% endfor %}</div>
+    {% include "partials/pagination.html" with qs="sort="|add:sort|add:"&" %}
+  </div>
+  <aside class="sidebar">
+    <div class="card box"><h3>All topics</h3><div class="chips">{% for t in nav_topics %}<a class="pill big-pill" style="background:{{ t.color }};color:{{ t.color|text_on }}" href="{{ t.get_absolute_url }}">{{ t.name }}</a>{% endfor %}</div></div>
+    <div id="newsletter">{% include "partials/newsletter_box.html" with idsuffix="topic" %}</div>
+  </aside>
+</div>
+{% endblock %}

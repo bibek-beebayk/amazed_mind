@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load amazed %}
+{% block title %}Topics - Amazed Mind{% endblock %}
+{% block content %}
+<section class="banner" style="background:#FFC93C"><h1>Topics</h1><p>Pick a rabbit hole.</p></section>
+<div class="grid">
+{% for t in topics %}
+  <a href="{{ t.get_absolute_url }}" class="card pop topic-card" style="background:{{ t.color }};color:{{ t.color|text_on }}">
+    <div class="card-body"><h2>{{ t.name }}</h2><p>{{ t.description }}</p></div>
+  </a>
+{% endfor %}
+</div>
+{% endblock %}
