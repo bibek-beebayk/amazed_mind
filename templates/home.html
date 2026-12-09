@@ -2,25 +2,66 @@
 {% load amazed %}
 {% block content %}
 {% if featured %}
-<section class="hero">
+<section class="hero" aria-label="Featured story and quick highlights">
   <a href="{{ featured.get_absolute_url }}" class="card pop hero-main">
-    <div class="thumb hero-thumb"{% if not featured.cover %} style="{% art_style featured %}"{% endif %}>{% if featured.cover %}<img src="{{ featured.cover.url }}" alt="{{ featured.cover_alt }}">{% endif %}</div>
-    <div class="card-body">
-      <div class="meta"><span class="pill" style="background:{{ featured.topic.color }};color:{{ featured.topic.color|text_on }}">{{ featured.topic.name }}</span><span>Featured · {{ featured.read_minutes }} min read</span></div>
+    <div class="thumb hero-thumb"{% if not featured.cover %} style="{% art_style featured %}"{% endif %}>
+      {% if featured.cover %}<img src="{{ featured.cover.url }}" alt="{{ featured.cover_alt }}">{% endif %}
+    </div>
+    <div class="card-body hero-body">
+      <div class="meta hero-meta">
+        <span class="pill" style="background:{{ featured.topic.color }};color:{{ featured.topic.color|text_on }}">{{ featured.topic.name }}</span>
+        <span class="featured-badge">Featured</span>
+        <span class="read-time">{{ featured.read_minutes }} min read</span>
+      </div>
       <h1>{{ featured.title }}</h1>
-      <p>{{ featured.excerpt }}</p>
+      <p class="hero-excerpt">{{ featured.excerpt }}</p>
+      <div class="hero-actions">
+        <span class="btn btn-yellow hero-cta">Read story <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span>
+      </div>
     </div>
   </a>
+
   <div class="hero-side">
-    {% if fact %}<div class="card fact"><div class="eyebrow">FACT OF THE DAY</div><p>{{ fact.text }}</p>{% if fact.source_url %}<a href="{{ fact.source_url }}" rel="noopener">Source</a>{% endif %}</div>{% endif %}
-    {% if quick %}<div class="card box"><h2>Quick reads</h2><ul class="plain">{% for a in quick %}<li><a href="{{ a.get_absolute_url }}">{{ a.title }}</a><span class="muted"> · {{ a.read_minutes }} min</span></li>{% endfor %}</ul></div>{% endif %}
+    {% if fact %}
+    <div class="card fact">
+      <div class="fact-head">
+        <span class="fact-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"/></svg>
+        </span>
+        <span class="eyebrow">FACT OF THE DAY</span>
+      </div>
+      <p class="fact-text">{{ fact.text }}</p>
+      {% if fact.source_url %}<a class="fact-source" href="{{ fact.source_url }}" rel="noopener">Source &rarr;</a>{% endif %}
+    </div>
+    {% endif %}
+
+    {% if quick %}
+    <div class="card box quick-box">
+      <h2 class="box-title box-title-teal">Quick reads</h2>
+      <ol class="quick-list">
+        {% for a in quick %}
+        <li>
+          <a class="quick-row" href="{{ a.get_absolute_url }}" title="{{ a.title }}">
+            <span class="quick-num" aria-hidden="true">{{ forloop.counter }}</span>
+            <span class="quick-title">{{ a.title }}</span>
+            <span class="quick-badge">{{ a.read_minutes }} min</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
+    {% endif %}
   </div>
 </section>
 {% else %}
 <section class="banner"><h1>Welcome to Amazed Mind</h1><p>No stories yet. Run <code>python manage.py seed_demo</code> or add one in the admin.</p></section>
 {% endif %}
 
-<div class="chips topic-chips" aria-label="Topics">{% for t in nav_topics %}<a class="pill big-pill" style="background:{{ t.color }};color:{{ t.color|text_on }}" href="{{ t.get_absolute_url }}">{{ t.name }}</a>{% endfor %}</div>
+<nav class="chips topic-chips" aria-label="Topics">
+  {% for t in nav_topics %}
+  <a class="pill topic-chip" style="background:{{ t.color }};color:{{ t.color|text_on }}" href="{{ t.get_absolute_url }}">{{ t.name }}</a>
+  {% endfor %}
+</nav>
 
 <div class="layout">
   <section class="layout-main">
@@ -32,15 +73,37 @@
       <label class="sr-only" for="side-q">Search stories</label>
       <input id="side-q" class="input" type="search" name="q" placeholder="Search stories">
     </form>
-    <div class="card box"><h3>Most read</h3><ol class="popular">{% for a in popular %}<li><a href="{{ a.get_absolute_url }}">{{ a.title }}</a></li>{% endfor %}</ol></div>
-    <div class="card box about-box">{% include "partials/mascot.html" with size=56 %}<p><b>Amazed Mind</b> turns amazing facts into stories you can read in minutes.</p><a href="{% url 'about' %}">About us</a></div>
+    <div class="card box popular-box">
+      <h3 class="box-title box-title-coral">Most read</h3>
+      <ol class="popular">
+        {% for a in popular %}
+        <li>
+          <a class="popular-row" href="{{ a.get_absolute_url }}">
+            <span class="popular-num" aria-hidden="true">{{ forloop.counter }}</span>
+            <span class="popular-title">{{ a.title }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
+    <div class="card box about-box">
+      {% include "partials/mascot.html" with size=56 %}
+      <p><b>Amazed Mind</b> turns amazing facts into stories you can read in minutes.</p>
+      <a href="{% url 'about' %}">About us &rarr;</a>
+    </div>
   </aside>
 </div>
 
 {% if videos %}
 <section class="watch-strip">
-  <div class="strip-head"><div><div class="eyebrow">PREFER TO WATCH?</div><h2>Our latest videos</h2></div><a class="btn btn-yellow" href="{% url 'watch' %}">All videos</a></div>
-  <div class="grid">{% for v in videos %}{% include "partials/video_card.html" %}{% endfor %}</div>
+  <div class="strip-head">
+    <div>
+      <div class="eyebrow">PREFER TO WATCH?</div>
+      <h2 class="strip-title">Our latest videos</h2>
+    </div>
+    <a class="btn btn-yellow" href="{% url 'watch' %}">All videos</a>
+  </div>
+  <div class="grid video-grid">{% for v in videos %}{% include "partials/video_card.html" %}{% endfor %}</div>
 </section>
 {% endif %}
 

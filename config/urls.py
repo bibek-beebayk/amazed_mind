@@ -22,7 +22,7 @@ urlpatterns = [
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 # Serve uploaded media from the volume in production (when not using S3/R2)
-if not settings.DEBUG and not os.environ.get("AWS_STORAGE_BUCKET_NAME"):
+if not settings.DEBUG and not settings.USE_S3:
     urlpatterns += [re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT})]
 
 handler404 = "content.views.not_found"

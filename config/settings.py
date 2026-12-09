@@ -101,15 +101,26 @@ MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT", BASE_DIR / "media"))  # point at 
 
 # Uploaded cover images: use S3-compatible storage (Cloudflare R2, S3, ...) when configured.
 # Container disk is wiped on each deploy unless MEDIA_ROOT points at a persistent volume.
-if os.environ.get("AWS_STORAGE_BUCKET_NAME"):
+# S3-compatible storage (Railway Bucket, Cloudflare R2, AWS S3). Accepts either Railway's own
+# variable names (BUCKET, ENDPOINT, REGION, ACCESS_KEY_ID, SECRET_ACCESS_KEY) or the AWS_* names.
+_bucket = os.environ.get("AWS_STORAGE_BUCKET_NAME") or os.environ.get("BUCKET")
+USE_S3 = bool(_bucket)
+if USE_S3:
     STORAGES["default"] = {"BACKEND": "storages.backends.s3.S3Storage"}
-    AWS_STORAGE_BUCKET_NAME = os.environ["AWS_STORAGE_BUCKET_NAME"]
-    AWS_S3_ENDPOINT_URL = os.environ.get("AWS_S3_ENDPOINT_URL") or None
-    AWS_S3_REGION_NAME = os.environ.get("AWS_S3_REGION_NAME") or None
+    AWS_STORAGE_BUCKET_NAME = _bucket  # must be the real S3 name (Railway: BUCKET), not the display name
+    AWS_ACCESS_KEY_ID = os.environ.get("AWS_ACCESS_KEY_ID") or os.environ.get("ACCESS_KEY_ID")
+    AWS_SECRET_ACCESS_KEY = os.environ.get("AWS_SECRET_ACCESS_KEY") or os.environ.get("SECRET_ACCESS_KEY")
+    AWS_S3_ENDPOINT_URL = os.environ.get("AWS_S3_ENDPOINT_URL") or os.environ.get("ENDPOINT") or None
+    AWS_S3_REGION_NAME = os.environ.get("AWS_S3_REGION_NAME") or os.environ.get("REGION") or None
+    AWS_S3_ADDRESSING_STYLE = os.environ.get("AWS_S3_ADDRESSING_STYLE", "virtual")  # use "path" for older Railway buckets
+    AWS_S3_SIGNATURE_VERSION = "s3v4"
     AWS_S3_CUSTOM_DOMAIN = os.environ.get("AWS_S3_CUSTOM_DOMAIN") or None
-    AWS_QUERYSTRING_AUTH = False
+    # Railway buckets are private: files are served with presigned (expiring) URLs.
+    # If you use a public bucket / CDN domain, set AWS_QUERYSTRING_AUTH=0.
+    AWS_QUERYSTRING_AUTH = os.environ.get("AWS_QUERYSTRING_AUTH", "1") == "1"
+    AWS_QUERYSTRING_EXPIRE = int(os.environ.get("AWS_QUERYSTRING_EXPIRE", "86400"))
     AWS_DEFAULT_ACL = None
-    MEDIA_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/" if AWS_S3_CUSTOM_DOMAIN else MEDIA_URL
+    AWS_S3_FILE_OVERWRITE = False
 
 YOUTUBE_API_KEY = os.environ.get("YOUTUBE_API_KEY", "")
 YOUTUBE_CHANNEL_ID = os.environ.get("YOUTUBE_CHANNEL_ID", "")

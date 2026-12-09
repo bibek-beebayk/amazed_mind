@@ -1,12 +1,15 @@
 <div class="newsletter card">
-  <h2>Three wows in your inbox, weekly</h2>
-  <p>The best new story, one quick fact and one puzzle. No spam.</p>
-  <form method="post" action="{% url 'subscribe' %}">
-    {% csrf_token %}
-    <input type="hidden" name="next" value="{{ request.path }}">
-    <div class="hp" aria-hidden="true"><label>Leave empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-    <label class="sr-only" for="nl-{{ idsuffix }}">Email address</label>
-    <input id="nl-{{ idsuffix }}" class="input" type="email" name="email" placeholder="you@example.com" required>
-    <button class="btn btn-yellow" type="submit">Count me in</button>
-  </form>
+  <div class="newsletter-mascot" aria-hidden="true">{% include "partials/mascot.html" with size=88 %}</div>
+  <div class="newsletter-body">
+    <h2>Three wows in your inbox, weekly</h2>
+    <p>The best new story, one quick fact and one puzzle. No spam.</p>
+    <form method="post" action="{% url 'subscribe' %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <div class="hp" aria-hidden="true"><label>Leave empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <label class="sr-only" for="nl-{{ idsuffix }}">Email address</label>
+      <input id="nl-{{ idsuffix }}" class="input" type="email" name="email" placeholder="you@example.com" required>
+      <button class="btn btn-yellow" type="submit">Count me in</button>
+    </form>
+  </div>
 </div>
