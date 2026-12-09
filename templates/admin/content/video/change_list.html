@@ -1,0 +1,13 @@
+{% extends "admin/change_list.html" %}
+{% block object-tools-items %}
+  {% if has_add_permission %}
+  <li>
+    <form method="post" action="{% url 'admin:content_video_sync' %}" style="display:inline"
+          onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').textContent='Syncing...';">
+      {% csrf_token %}
+      <button type="submit" class="addlink" style="cursor:pointer">Sync from YouTube</button>
+    </form>
+  </li>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

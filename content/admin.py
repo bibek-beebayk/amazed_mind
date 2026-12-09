@@ -1,4 +1,7 @@
-from django.contrib import admin
+from django.contrib import admin, messages
+from django.http import HttpResponseRedirect
+from django.urls import path, reverse
+from .youtube import YouTubeSyncError, sync_channel
 from .models import Article, ArticleImage, Fact, Topic, Video
 
 
@@ -40,6 +43,27 @@ class VideoAdmin(admin.ModelAdmin):
     list_display = ("title", "youtube_id", "is_short", "published_at")
     search_fields = ("title", "youtube_id")
     list_filter = ("is_short",)
+    change_list_template = "admin/content/video/change_list.html"
+
+    def get_urls(self):
+        custom = [path("sync-youtube/", self.admin_site.admin_view(self.sync_youtube_view), name="content_video_sync")]
+        return custom + super().get_urls()
+
+    def sync_youtube_view(self, request):
+        changelist = reverse("admin:content_video_changelist")
+        if request.method != "POST":
+            return HttpResponseRedirect(changelist)
+        if not self.has_add_permission(request):
+            self.message_user(request, "You do not have permission to add videos.", messages.ERROR)
+            return HttpResponseRedirect(changelist)
+        try:
+            created, existing = sync_channel(50)
+        except YouTubeSyncError as e:
+            self.message_user(request, str(e), messages.ERROR)
+        else:
+            self.message_user(request, f"YouTube sync done: {created} new video(s), {existing} already on the site.",
+                              messages.SUCCESS if created else messages.INFO)
+        return HttpResponseRedirect(changelist)
 
 
 @admin.register(Fact)
