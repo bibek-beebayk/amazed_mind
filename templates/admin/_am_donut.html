@@ -1,0 +1,6 @@
+{% if d.segments %}<div class="am-donut">
+<svg viewBox="0 0 42 42" role="img" aria-label="Share chart"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="rgba(128,128,128,.18)" stroke-width="6"/>
+{% for s in d.segments %}<circle cx="21" cy="21" r="15.9155" fill="none" stroke="{{ s.color }}" stroke-width="6" stroke-dasharray="{{ s.len }} {{ s.rest }}" stroke-dashoffset="{{ s.offset }}"><title>{{ s.name }}: {{ s.n }} ({{ s.pct }}%)</title></circle>{% endfor %}
+<text x="21" y="22" text-anchor="middle" class="t">{{ d.total }}</text><text x="21" y="26.5" text-anchor="middle" class="s">views</text></svg>
+<ul class="am-leg">{% for s in d.segments %}<li><i style="background:{{ s.color }}"></i><span>{{ s.name }}</span><b>{{ s.pct }}%</b></li>{% endfor %}</ul></div>
+{% else %}<p class="am-empty">Nothing yet.</p>{% endif %}

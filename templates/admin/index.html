@@ -1,0 +1,112 @@
+{% extends "admin/index.html" %}
+{% block content %}
+{% if an %}
+<style>
+.dashboard #content{width:auto !important}
+.am{--c1:#8B5CF6;--c2:#FF6B5E;margin-bottom:28px}
+.am h2{margin:0 0 10px;font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--body-quiet-color,#666);font-weight:700}
+.am-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.am-bar h1{margin:0;font-size:22px}
+.am-chips a{display:inline-block;padding:5px 14px;margin-left:6px;border:1px solid var(--border-color,#ccc);border-radius:99px;color:var(--body-fg);text-decoration:none;font-size:13px}
+.am-chips a.on{background:var(--c1);border-color:var(--c1);color:#fff}
+.am-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.am-card{background:var(--body-bg,#fff);border:1px solid var(--border-color,#ddd);border-radius:10px;padding:14px 16px}
+.am-kpi .l{font-size:12px;color:var(--body-quiet-color,#666);text-transform:uppercase;letter-spacing:.04em}
+.am-kpi .n{font-size:28px;font-weight:700;line-height:1.15}
+.am-kpi .d{font-size:12px;color:var(--body-quiet-color,#666)}
+.am-kpi .d.up{color:#0f8a78}.am-kpi .d.down{color:#c2382c}
+.am-kpi svg{width:100%;height:30px;display:block;margin-top:4px}
+.am-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-bottom:14px}
+.am-wide{grid-column:1/-1}
+.am-svg{width:100%;height:auto;display:block}
+.am-leg{list-style:none;margin:8px 0 0;padding:0;font-size:13px}
+.am-leg li{display:flex;align-items:center;gap:8px;padding:2px 0}
+.am-leg i{width:11px;height:11px;border-radius:3px;flex:none}
+.am-leg span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.am-leg b{font-variant-numeric:tabular-nums}
+.am-donut{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.am-donut svg{width:130px;height:130px;flex:none}
+.am-donut .t{font-size:7px;font-weight:700;fill:var(--body-fg)}
+.am-donut .s{font-size:3.4px;fill:var(--body-quiet-color,#666)}
+.am-heat{display:grid;grid-template-columns:34px 1fr;gap:3px 6px;font-size:11px;color:var(--body-quiet-color,#666)}
+.am-heat .row{display:grid;grid-template-columns:repeat(24,1fr);gap:2px}
+.am-heat .row div{aspect-ratio:1;border-radius:3px;background:var(--c1)}
+.am-heat .hrs{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;text-align:center;font-size:10px}
+.am-fun{display:flex;flex-direction:column;gap:8px}
+.am-fun .r{display:grid;grid-template-columns:110px 1fr 96px;gap:10px;align-items:center;font-size:13px}
+.am-fun .bar{height:22px;border-radius:6px;background:var(--c1)}
+.am-fun .bar.s1{opacity:1}.am-fun .bar.s2{opacity:.8}.am-fun .bar.s3{opacity:.6}.am-fun .bar.s4{opacity:.42}
+.am-st{display:flex;flex-direction:column;gap:8px}
+.am-st .r{display:grid;grid-template-columns:minmax(120px,38%) 1fr 54px;gap:10px;align-items:center;font-size:13px}
+.am-st .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.am-st .tr{background:rgba(139,92,246,.14);border-radius:6px;height:16px;position:relative}
+.am-st .tr div{height:100%;border-radius:6px;background:var(--c1)}
+.am-st .tr span{position:absolute;right:6px;top:0;font-size:11px;line-height:16px;font-weight:700;color:var(--body-fg)}
+.am-pill{justify-self:end;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;color:#1d1b3a}
+.am-pill.good{background:#9be27c}.am-pill.ok{background:#ffc93c}.am-pill.low{background:#ff8c7f}.am-pill.none{background:var(--border-color,#ddd)}
+.am-note{font-size:12px;color:var(--body-quiet-color,#666);margin:8px 0 0}
+.am-list{margin:0;padding-left:18px;font-size:13px}
+.am-list li{margin:3px 0}
+.am-empty{font-size:13px;color:var(--body-quiet-color,#666);margin:0}
+.am h3{margin:0 0 6px;font-size:13px}
+</style>
+<div class="am">
+  <div class="am-bar"><h1>Site analytics</h1>
+    <div class="am-chips">{% for d, label in an.ranges %}<a href="?range={{ d }}" class="{% if d == an.days %}on{% endif %}">{{ label }}</a>{% endfor %}<a href="{% url 'analytics_dashboard' %}?range={{ an.days }}">Full dashboard &rarr;</a></div></div>
+
+  <div class="am-kpis">
+    <div class="am-card am-kpi"><div class="l">Page views</div><div class="n">{{ an.n_views }}</div>
+      {% if an.views_delta is not None %}<div class="d {% if an.views_delta >= 0 %}up{% else %}down{% endif %}">{% if an.views_delta >= 0 %}+{% endif %}{{ an.views_delta }}% vs previous</div>{% endif %}
+      <svg viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="{{ an.spark_v }}" fill="none" stroke="#8B5CF6" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg></div>
+    <div class="am-card am-kpi"><div class="l">Visitors</div><div class="n">{{ an.n_vis }}</div>
+      {% if an.vis_delta is not None %}<div class="d {% if an.vis_delta >= 0 %}up{% else %}down{% endif %}">{% if an.vis_delta >= 0 %}+{% endif %}{{ an.vis_delta }}% vs previous</div>{% else %}<div class="d">unique per day</div>{% endif %}</div>
+    <div class="am-card am-kpi"><div class="l">Avg time on page</div><div class="n">{{ an.avg_time }}s</div><div class="d">tab open</div></div>
+    <div class="am-card am-kpi"><div class="l">Finished reading</div><div class="n">{% if an.finish is not None %}{{ an.finish }}%{% else %}-{% endif %}</div><div class="d">reached 90%</div></div>
+    <div class="am-card am-kpi"><div class="l">Online now</div><div class="n">{{ an.live }}</div><div class="d">last 5 min</div></div>
+  </div>
+
+  <div class="am-card" style="margin-bottom:14px">
+    <h2>Views and visitors</h2>
+    <svg viewBox="0 0 {{ an.chart.w }} {{ an.chart.h|add:22 }}" class="am-svg" role="img" aria-label="Views and visitors per day">
+      {% for p in an.chart.points %}<rect x="{{ p.x }}" y="{{ p.y }}" width="{{ p.w }}" height="{{ p.h }}" rx="3" fill="#8B5CF6" fill-opacity=".85"><title>{{ p.label }}: {{ p.v }} views, {{ p.u }} visitors</title></rect>{% endfor %}
+      <polyline points="{{ an.chart.line }}" fill="none" stroke="#FF6B5E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+      {% for m in an.chart.marks %}<text x="{{ m.x }}" text-anchor="{{ m.a|default:'start' }}" y="{{ an.chart.h|add:16 }}" font-size="13" fill="currentColor" opacity=".7">{{ m.label }}</text>{% endfor %}
+    </svg>
+    <p class="am-note"><span style="color:#8B5CF6">&#9632;</span> views &nbsp; <span style="color:#FF6B5E">&#9473;</span> visitors per day</p>
+  </div>
+
+  <div class="am-grid">
+    <div class="am-card"><h2>Traffic sources</h2>{% include "admin/_am_donut.html" with d=an.sources %}</div>
+    <div class="am-card"><h2>Devices</h2>{% include "admin/_am_donut.html" with d=an.devices %}</div>
+    <div class="am-card"><h2>Topics read</h2>{% include "admin/_am_donut.html" with d=an.topics %}</div>
+  </div>
+
+  <div class="am-grid">
+    <div class="am-card am-wide"><h2>When readers visit</h2>
+      {% if an.heat.has %}<div class="am-heat">
+        {% for row in an.heat.rows %}<div>{{ row.day }}</div><div class="row">{% for c in row.cells %}<div style="{% if c.n %}opacity:{{ c.op }}{% else %}opacity:.07{% endif %}" title="{{ row.day }} {{ c.h }}:00 - {{ c.n }} view{{ c.n|pluralize }}"></div>{% endfor %}</div>{% endfor %}
+        <div></div><div class="hrs">{% for i in "012345678901234567890123" %}<span>{% if forloop.counter0|divisibleby:6 %}{{ forloop.counter0 }}{% endif %}</span>{% endfor %}</div>
+      </div><p class="am-note">Busiest: <b>{{ an.heat.best }}</b> (your local time). Good moments to publish or post.</p>{% else %}<p class="am-empty">No visits recorded yet.</p>{% endif %}
+    </div>
+  </div>
+
+  <div class="am-grid">
+    <div class="am-card"><h2>Reading funnel</h2>
+      {% if an.funnel_has %}<div class="am-fun">{% for s in an.funnel %}<div class="r"><span>{{ s.label }}</span><div><div class="bar s{{ forloop.counter }}" style="width:{{ s.w }}%"></div></div><span><b>{{ s.n }}</b> &middot; {{ s.pct }}%</span></div>{% endfor %}</div>
+      <p class="am-note">Where readers drop off across all stories.</p>{% else %}<p class="am-empty">Needs a few story visits first.</p>{% endif %}</div>
+    <div class="am-card"><h2>Top stories</h2>
+      {% if an.stories %}<div class="am-st">{% for s in an.stories %}<div class="r"><a class="nm" href="{% url 'admin:content_article_change' s.article__id %}" title="{{ s.article__title }}">{{ s.article__title }}</a><div class="tr"><div style="width:{{ s.w }}%"></div><span>{{ s.v }}</span></div><span class="am-pill {{ s.tone }}" title="Share of readers who reached the end">{% if s.finish is not None %}{{ s.finish }}%{% else %}n/a{% endif %}</span></div>{% endfor %}</div>
+      <p class="am-note">Bars: views. Pill: readers who finished the story (green 40%+, yellow 15%+, red lower).</p>{% else %}<p class="am-empty">Nothing yet.</p>{% endif %}</div>
+  </div>
+
+  <div class="am-card"><h2>Needs attention</h2>
+    {% if an.attn.any %}<div class="am-grid" style="margin:0">
+      <div><h3>Quiet stories</h3>{% if an.attn.quiet %}<ul class="am-list">{% for a in an.attn.quiet %}<li><a href="{% url 'admin:content_article_change' a.id %}">{{ a.title }}</a> ({{ a.v }} view{{ a.v|pluralize }})</li>{% endfor %}</ul>{% else %}<p class="am-empty">None. Every story is getting traffic.</p>{% endif %}</div>
+      <div><h3>Readers leave early</h3>{% if an.attn.leaving %}<ul class="am-list">{% for a in an.attn.leaving %}<li><a href="{% url 'admin:content_article_change' a.article__id %}">{{ a.article__title }}</a> ({{ a.finish }}% finish)</li>{% endfor %}</ul>{% else %}<p class="am-empty">Nothing stands out.</p>{% endif %}</div>
+      <div><h3>Searched, nothing found</h3>{% if an.attn.gaps %}<ul class="am-list">{% for g in an.attn.gaps %}<li>{{ g.label }} ({{ g.n }}&times;)</li>{% endfor %}</ul>{% else %}<p class="am-empty">All searches found something.</p>{% endif %}</div>
+    </div>{% else %}<p class="am-empty">Nothing needs attention right now.</p>{% endif %}
+  </div>
+</div>
+{% endif %}
+{{ block.super }}
+{% endblock %}
