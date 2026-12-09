@@ -54,7 +54,6 @@
 
   <aside class="sidebar sticky">
     {% if toc %}<nav class="card box toc" aria-label="On this page"><h3>On this page</h3><ol>{% for id, name in toc %}<li><a href="#{{ id }}">{{ name }}</a></li>{% endfor %}</ol></nav>{% endif %}
-    <div id="newsletter">{% include "partials/newsletter_box.html" with idsuffix="article" %}</div>
   </aside>
 </div>
 

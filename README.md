@@ -52,5 +52,4 @@ Set `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `SITE_URL` (https://...) and th
 ## Layout
 
 - `content/` articles, topics, videos, facts, pages, feeds, sitemap, management commands
-- `newsletter/` subscriber signup (stored in the DB, exportable as CSV from the admin; no emails sent yet)
 - `templates/`, `static/css/main.css`, `static/js/main.js`

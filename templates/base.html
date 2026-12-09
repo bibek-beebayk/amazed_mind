@@ -28,7 +28,6 @@
       <a href="{% url 'topic_list' %}"{% if 'topic' in request.resolver_match.url_name %} aria-current="page"{% endif %}>Topics</a>
       <a href="{% url 'watch' %}"{% if request.resolver_match.url_name == 'watch' %} aria-current="page"{% endif %}>Watch</a>
       <a href="{% url 'about' %}"{% if request.resolver_match.url_name == 'about' %} aria-current="page"{% endif %}>About</a>
-      <a href="#newsletter" class="btn btn-yellow nav-cta">Get the newsletter</a>
     </nav>
     <div class="header-actions">
       <a href="{% url 'search' %}" class="icon-btn" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a>

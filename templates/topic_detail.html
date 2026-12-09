@@ -19,7 +19,6 @@
   </div>
   <aside class="sidebar">
     <div class="card box"><h3>All topics</h3><div class="chips">{% for t in nav_topics %}<a class="pill big-pill" style="background:{{ t.color }};color:{{ t.color|text_on }}" href="{{ t.get_absolute_url }}">{{ t.name }}</a>{% endfor %}</div></div>
-    <div id="newsletter">{% include "partials/newsletter_box.html" with idsuffix="topic" %}</div>
   </aside>
 </div>
 {% endblock %}

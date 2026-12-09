@@ -28,7 +28,6 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "django.contrib.sitemaps",
     "content",
-    "newsletter",
 ]
 
 MIDDLEWARE = [
