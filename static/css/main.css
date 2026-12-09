@@ -285,3 +285,9 @@ p{margin:0 0 1em}
   *,*::before,*::after{transition:none!important;animation:none!important}
   .pop:hover,.topic-chip:hover,.topic-chip:focus-visible,.chip:hover,.btn:hover,.btn:active,.icon-btn:hover,.video-card:hover,.video-card:hover .play{transform:none!important}
 }
+
+/* Article body images ([[image:ID]]) */
+.prose .article-figure{margin:28px 0;background:#fff;border:3px solid var(--ink);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+.prose .article-figure img{display:block;width:100%;height:auto}
+.prose .article-figure figcaption{padding:12px 18px;border-top:3px solid var(--ink);background:var(--cream);font-family:var(--body);font-weight:700;font-size:15px;line-height:1.4;color:var(--muted)}
+.prose img{max-width:100%;height:auto}

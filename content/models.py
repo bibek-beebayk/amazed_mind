@@ -1,4 +1,6 @@
+import html as html_lib
 import math
+import re
 
 import markdown
 from django.db import models
@@ -106,9 +108,28 @@ class Article(models.Model):
         """Return (html, toc) where toc is a list of (id, name) for H2 headings."""
         md = markdown.Markdown(extensions=["extra", "admonition", "toc", "sane_lists"],
                                extension_configs={"toc": {"toc_depth": "2"}})
-        html = md.convert(self.body)
+        html = md.convert(self._embed_images(self.body))
         toc = [(t["id"], t["name"]) for t in md.toc_tokens if t["level"] == 2]
         return html, toc
+
+    IMAGE_TAG = re.compile(r"^[ \t]*\[\[image:(\d+)\]\][ \t]*$", re.MULTILINE)
+
+    def _embed_images(self, text):
+        """Replace a line like [[image:12]] with a <figure> for that article image."""
+        if "[[image:" not in text:
+            return text
+        images = {img.pk: img for img in self.images.all()}
+
+        def figure(match):
+            img = images.get(int(match.group(1)))
+            if not img:
+                return ""
+            alt = html_lib.escape(img.alt or img.caption or "", quote=True)
+            cap = f"<figcaption>{html_lib.escape(img.caption)}</figcaption>" if img.caption else ""
+            return (f'\n\n<figure class="article-figure"><img src="{html_lib.escape(img.image.url, quote=True)}" '
+                    f'alt="{alt}" loading="lazy">{cap}</figure>\n\n')
+
+        return self.IMAGE_TAG.sub(figure, text)
 
     @property
     def takeaway_list(self):
@@ -117,6 +138,21 @@ class Article(models.Model):
     @property
     def source_list(self):
         return [l.strip() for l in self.sources.splitlines() if l.strip()]
+
+
+class ArticleImage(models.Model):
+    """Extra pictures for an article body. Insert one with [[image:ID]] on its own line."""
+    article = models.ForeignKey(Article, on_delete=models.CASCADE, related_name="images")
+    image = models.ImageField(upload_to="articles/")
+    caption = models.CharField(max_length=200, blank=True)
+    alt = models.CharField(max_length=200, blank=True, help_text="Describe the picture for screen readers.")
+    order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return self.caption or f"Image {self.pk}"
 
 
 class Fact(models.Model):
