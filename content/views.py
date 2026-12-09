@@ -1,7 +1,11 @@
+import mimetypes
+
 from django.conf import settings
+from django.core.files.storage import default_storage
 from django.core.paginator import Paginator
 from django.db import connection
 from django.db.models import F, Q
+from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 
@@ -35,8 +39,12 @@ def article_detail(request, slug):
     if len(related) < 3:  # top up with the newest articles from other topics
         skip = [article.pk] + [r.pk for r in related]
         related += list(Article.published.exclude(pk__in=skip).select_related("topic")[:3 - len(related)])
+    cover_abs = ""
+    if article.cover:
+        cu = article.cover.url
+        cover_abs = cu if cu.startswith("http") else settings.SITE_URL + cu
     return render(request, "article_detail.html", {
-        "article": article, "body_html": html, "toc": toc, "related": related,
+        "article": article, "body_html": html, "toc": toc, "related": related, "cover_abs": cover_abs,
     })
 
 
@@ -84,3 +92,16 @@ def search(request):
 
 def not_found(request, exception):
     return render(request, "404.html", status=404)
+
+
+def media_proxy(request, path):
+    """Stream an uploaded image from S3-compatible storage with long-lived cache headers."""
+    if path.startswith("/") or ".." in path.split("/"):
+        raise Http404
+    try:
+        f = default_storage.open(path, "rb")
+    except FileNotFoundError:
+        raise Http404
+    resp = FileResponse(f, content_type=mimetypes.guess_type(path)[0] or "application/octet-stream")
+    resp["Cache-Control"] = "public, max-age=31536000, immutable"  # file names are unique, so this is safe
+    return resp

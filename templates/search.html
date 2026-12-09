@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Search - Amazed Mind{% endblock %}
+{% block robots %}noindex,follow{% endblock %}
 {% block content %}
 <section class="banner" style="background:#8FBBFF"><h1>Search</h1>
 <form class="searchbar" method="get" action="{% url 'search' %}" role="search">

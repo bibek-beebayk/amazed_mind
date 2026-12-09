@@ -5,11 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Amazed Mind - Amazing facts and stories that blow your mind{% endblock %}</title>
 <meta name="description" content="{% block description %}Amazing facts and mind-blowing stories explained simply.{% endblock %}">
+<meta name="robots" content="{% block robots %}index,follow,max-image-preview:large{% endblock %}">
+<link rel="canonical" href="{{ CANONICAL_URL }}">
+{% if GOOGLE_SITE_VERIFICATION %}<meta name="google-site-verification" content="{{ GOOGLE_SITE_VERIFICATION }}">{% endif %}
+<meta name="theme-color" content="#FFF4D6">
+<link rel="icon" href="{% static 'img/favicon.ico' %}" sizes="48x48">
+<link rel="icon" type="image/png" href="{% static 'img/icon-192.png' %}" sizes="192x192">
+<link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
 <meta property="og:site_name" content="Amazed Mind">
+<meta property="og:locale" content="en_US">
 <meta property="og:title" content="{% block og_title %}Amazed Mind{% endblock %}">
 <meta property="og:description" content="{% block og_description %}Amazing facts and mind-blowing stories explained simply.{% endblock %}">
 <meta property="og:type" content="{% block og_type %}website{% endblock %}">
-<meta property="og:url" content="{{ SITE_URL }}{{ request.path }}">
+<meta property="og:url" content="{{ CANONICAL_URL }}">
+<meta property="og:image" content="{% block og_image %}{{ SITE_URL }}{% static 'img/og-default.png' %}{% endblock %}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="application/rss+xml" title="Amazed Mind" href="{% url 'feed' %}">
 <link rel="preconnect" href="https://fonts.googleapis.com">

@@ -1,9 +1,24 @@
+from types import SimpleNamespace
+from urllib.parse import urlparse
+
+from django.conf import settings
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 from .models import Article, Topic
 
+_SITE = SimpleNamespace(domain=urlparse(settings.SITE_URL).netloc)
+_PROTOCOL = "https" if settings.SITE_URL.startswith("https") else "http"
 
-class ArticleSitemap(Sitemap):
+
+class BaseSitemap(Sitemap):
+    """Always list URLs on SITE_URL's host, whichever address the sitemap was requested on."""
+    protocol = _PROTOCOL
+
+    def get_urls(self, page=1, site=None, protocol=None):
+        return super().get_urls(page=page, site=_SITE, protocol=_PROTOCOL)
+
+
+class ArticleSitemap(BaseSitemap):
     changefreq = "monthly"
     priority = 0.8
 
@@ -14,7 +29,7 @@ class ArticleSitemap(Sitemap):
         return obj.updated_at
 
 
-class TopicSitemap(Sitemap):
+class TopicSitemap(BaseSitemap):
     changefreq = "weekly"
     priority = 0.6
 
@@ -22,7 +37,7 @@ class TopicSitemap(Sitemap):
         return Topic.objects.all()
 
 
-class StaticSitemap(Sitemap):
+class StaticSitemap(BaseSitemap):
     priority = 0.5
 
     def items(self):
@@ -30,3 +45,9 @@ class StaticSitemap(Sitemap):
 
     def location(self, item):
         return reverse(item)
+
+    def lastmod(self, item):
+        if item in ("home", "topic_list"):
+            latest = Article.published.order_by("-updated_at").first()
+            return latest.updated_at if latest else None
+        return None

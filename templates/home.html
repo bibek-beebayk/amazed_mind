@@ -1,5 +1,10 @@
 {% extends "base.html" %}
-{% load amazed %}
+{% load amazed static %}
+{% block title %}Amazed Mind - Amazing facts and stories that blow your mind{% endblock %}
+{% block description %}Amazed Mind turns amazing facts, paradoxes and big ideas into short stories you can read in minutes. Space, maths, the mind and more.{% endblock %}
+{% block head %}
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"{{ SITE_URL }}/#website","url":"{{ SITE_URL }}/","name":"Amazed Mind","description":"Amazing facts and stories that blow your mind.","inLanguage":"en"},{"@type":"Organization","@id":"{{ SITE_URL }}/#organization","name":"Amazed Mind","url":"{{ SITE_URL }}/","logo":{"@type":"ImageObject","url":"{{ SITE_URL }}{% static 'img/icon-512.png' %}"},"sameAs":["{{ SOCIAL.youtube }}","{{ SOCIAL.instagram }}","{{ SOCIAL.tiktok }}","{{ SOCIAL.facebook }}"]}]}</script>
+{% endblock %}
 {% block content %}
 {% if featured %}
 <a href="{{ featured.get_absolute_url }}" class="card pop home-hero" aria-label="Featured story: {{ featured.title }}">

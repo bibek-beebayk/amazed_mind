@@ -8,7 +8,8 @@ load_dotenv(BASE_DIR / ".env")
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-insecure-key")
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
-SITE_URL = os.environ.get("SITE_URL", "http://localhost:8000")
+SITE_URL = os.environ.get("SITE_URL", "http://localhost:8000").rstrip("/")  # your public https address, no trailing slash
+GOOGLE_SITE_VERIFICATION = os.environ.get("GOOGLE_SITE_VERIFICATION", "")  # token for Google Search Console (HTML tag method)
 
 # Railway sets RAILWAY_PUBLIC_DOMAIN (e.g. amazed-mind-production.up.railway.app)
 RAILWAY_HOST = os.environ.get("RAILWAY_PUBLIC_DOMAIN")
@@ -104,8 +105,13 @@ MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT", BASE_DIR / "media"))  # point at 
 # variable names (BUCKET, ENDPOINT, REGION, ACCESS_KEY_ID, SECRET_ACCESS_KEY) or the AWS_* names.
 _bucket = os.environ.get("AWS_STORAGE_BUCKET_NAME") or os.environ.get("BUCKET")
 USE_S3 = bool(_bucket)
+PROXY_MEDIA = False
 if USE_S3:
-    STORAGES["default"] = {"BACKEND": "storages.backends.s3.S3Storage"}
+    # Images are served through the site at /media/... (not with expiring presigned URLs), so Google and
+    # social networks get stable, cacheable image URLs. Set S3_PROXY_MEDIA=0 to go back to presigned URLs.
+    PROXY_MEDIA = os.environ.get("S3_PROXY_MEDIA", "1") == "1"
+    STORAGES["default"] = {"BACKEND": "content.storage.ProxiedS3Storage" if PROXY_MEDIA
+                           else "storages.backends.s3.S3Storage"}
     AWS_STORAGE_BUCKET_NAME = _bucket  # must be the real S3 name (Railway: BUCKET), not the display name
     AWS_ACCESS_KEY_ID = os.environ.get("AWS_ACCESS_KEY_ID") or os.environ.get("ACCESS_KEY_ID")
     AWS_SECRET_ACCESS_KEY = os.environ.get("AWS_SECRET_ACCESS_KEY") or os.environ.get("SECRET_ACCESS_KEY")
