@@ -9,7 +9,15 @@ SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-insecure-key")
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
 SITE_URL = os.environ.get("SITE_URL", "http://localhost:8000")
+
+# Railway sets RAILWAY_PUBLIC_DOMAIN (e.g. amazed-mind-production.up.railway.app)
+RAILWAY_HOST = os.environ.get("RAILWAY_PUBLIC_DOMAIN")
+if RAILWAY_HOST:
+    ALLOWED_HOSTS.append(RAILWAY_HOST)
+
 CSRF_TRUSTED_ORIGINS = [SITE_URL] if SITE_URL.startswith("https") else []
+if RAILWAY_HOST:
+    CSRF_TRUSTED_ORIGINS.append(f"https://{RAILWAY_HOST}")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -50,8 +58,19 @@ TEMPLATES = [{
     ]},
 }]
 
-# SQLite by default for a zero-setup start; PostgreSQL when DB_NAME is set.
-if os.environ.get("DB_NAME"):
+# DATABASE_URL (Railway) > DB_* variables > SQLite for a zero-setup local start.
+if os.environ.get("DATABASE_URL"):
+    from urllib.parse import unquote, urlparse
+    _u = urlparse(os.environ["DATABASE_URL"])
+    DATABASES = {"default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": _u.path.lstrip("/"),
+        "USER": unquote(_u.username or ""),
+        "PASSWORD": unquote(_u.password or ""),
+        "HOST": _u.hostname,
+        "PORT": _u.port or 5432,
+    }}
+elif os.environ.get("DB_NAME"):
     DATABASES = {"default": {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": os.environ["DB_NAME"],
@@ -78,7 +97,19 @@ STORAGES = {
                     else "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
 MEDIA_URL = "media/"
-MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT", BASE_DIR / "media"))  # point at a Railway volume in production
+
+# Uploaded cover images: use S3-compatible storage (Cloudflare R2, S3, ...) when configured.
+# Container disk is wiped on each deploy unless MEDIA_ROOT points at a persistent volume.
+if os.environ.get("AWS_STORAGE_BUCKET_NAME"):
+    STORAGES["default"] = {"BACKEND": "storages.backends.s3.S3Storage"}
+    AWS_STORAGE_BUCKET_NAME = os.environ["AWS_STORAGE_BUCKET_NAME"]
+    AWS_S3_ENDPOINT_URL = os.environ.get("AWS_S3_ENDPOINT_URL") or None
+    AWS_S3_REGION_NAME = os.environ.get("AWS_S3_REGION_NAME") or None
+    AWS_S3_CUSTOM_DOMAIN = os.environ.get("AWS_S3_CUSTOM_DOMAIN") or None
+    AWS_QUERYSTRING_AUTH = False
+    AWS_DEFAULT_ACL = None
+    MEDIA_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/" if AWS_S3_CUSTOM_DOMAIN else MEDIA_URL
 
 YOUTUBE_API_KEY = os.environ.get("YOUTUBE_API_KEY", "")
 YOUTUBE_CHANNEL_ID = os.environ.get("YOUTUBE_CHANNEL_ID", "")
