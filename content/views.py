@@ -31,7 +31,10 @@ def article_detail(request, slug):
     article = get_object_or_404(Article.published.select_related("topic", "related_video"), slug=slug)
     Article.objects.filter(pk=article.pk).update(views=F("views") + 1)
     html, toc = article.render()
-    related = Article.published.filter(topic=article.topic).exclude(pk=article.pk).select_related("topic")[:3]
+    related = list(Article.published.filter(topic=article.topic).exclude(pk=article.pk).select_related("topic")[:3])
+    if len(related) < 3:  # top up with the newest articles from other topics
+        skip = [article.pk] + [r.pk for r in related]
+        related += list(Article.published.exclude(pk__in=skip).select_related("topic")[:3 - len(related)])
     return render(request, "article_detail.html", {
         "article": article, "body_html": html, "toc": toc, "related": related,
     })
