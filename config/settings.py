@@ -124,6 +124,8 @@ if USE_S3:
 
 YOUTUBE_API_KEY = os.environ.get("YOUTUBE_API_KEY", "")
 YOUTUBE_CHANNEL_ID = os.environ.get("YOUTUBE_CHANNEL_ID", "")
+# Videos up to this length (seconds) are imported as Shorts. YouTube Shorts can be up to 3 minutes.
+YOUTUBE_SHORT_MAX_SECONDS = int(os.environ.get("YOUTUBE_SHORT_MAX_SECONDS", "180"))
 SOCIAL = {
     "youtube": "https://www.youtube.com/@amazedmind2020",
     "instagram": "https://www.instagram.com/amazedmind2020",

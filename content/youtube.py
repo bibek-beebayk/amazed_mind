@@ -1,5 +1,6 @@
 """YouTube Data API helper used by the admin button and the sync_youtube command."""
 import json
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -12,6 +13,41 @@ from .models import Video
 
 class YouTubeSyncError(Exception):
     pass
+
+
+_DURATION = re.compile(r"^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$")
+
+
+def parse_duration(value):
+    """ISO 8601 duration like PT1M5S -> seconds. Returns 0 if unknown."""
+    m = _DURATION.match(value or "")
+    if not m:
+        return 0
+    d, h, mi, sec = (int(x or 0) for x in m.groups())
+    return d * 86400 + h * 3600 + mi * 60 + sec
+
+
+def _get(path, params):
+    url = f"https://www.googleapis.com/youtube/v3/{path}?" + urllib.parse.urlencode(params)
+    try:
+        with urllib.request.urlopen(url, timeout=20) as resp:
+            return json.load(resp)
+    except urllib.error.HTTPError as e:
+        try:
+            msg = json.load(e)["error"]["message"]
+        except Exception:
+            msg = e.reason
+        raise YouTubeSyncError(f"YouTube API error {e.code}: {msg}") from e
+    except urllib.error.URLError as e:
+        raise YouTubeSyncError(f"Could not reach YouTube: {e.reason}") from e
+
+
+def _durations(ids, key):
+    """Return {video_id: seconds} for up to 50 ids (1 quota unit)."""
+    if not ids:
+        return {}
+    data = _get("videos", {"part": "contentDetails", "id": ",".join(ids), "key": key})
+    return {i["id"]: parse_duration(i.get("contentDetails", {}).get("duration")) for i in data.get("items", [])}
 
 
 def sync_channel(max_videos=50):
@@ -30,28 +66,27 @@ def sync_channel(max_videos=50):
         params = {"part": "snippet", "playlistId": uploads, "maxResults": min(remaining, 50), "key": key}
         if token:
             params["pageToken"] = token
-        url = "https://www.googleapis.com/youtube/v3/playlistItems?" + urllib.parse.urlencode(params)
-        try:
-            with urllib.request.urlopen(url, timeout=20) as resp:
-                data = json.load(resp)
-        except urllib.error.HTTPError as e:
-            try:
-                msg = json.load(e)["error"]["message"]
-            except Exception:
-                msg = e.reason
-            raise YouTubeSyncError(f"YouTube API error {e.code}: {msg}") from e
-        except urllib.error.URLError as e:
-            raise YouTubeSyncError(f"Could not reach YouTube: {e.reason}") from e
+        data = _get("playlistItems", params)
 
+        items = []
         for item in data.get("items", []):
             sn = item["snippet"]
             vid = sn.get("resourceId", {}).get("videoId")
-            if not vid or sn.get("title") in ("Private video", "Deleted video"):
-                continue
+            if vid and sn.get("title") not in ("Private video", "Deleted video"):
+                items.append((vid, sn))
+
+        # Only look up the length of videos we do not have yet, so a Short/Video setting
+        # that you corrected by hand in the admin is never overwritten.
+        known = set(Video.objects.filter(youtube_id__in=[v for v, _ in items]).values_list("youtube_id", flat=True))
+        lengths = _durations([v for v, _ in items if v not in known], key)
+
+        for vid, sn in items:
+            seconds = lengths.get(vid, 0)
             _, is_new = Video.objects.get_or_create(youtube_id=vid, defaults={
                 "title": sn["title"][:200],
                 "description": sn.get("description", ""),
                 "published_at": parse_datetime(sn["publishedAt"]),
+                "is_short": 0 < seconds <= settings.YOUTUBE_SHORT_MAX_SECONDS,
             })
             created += is_new
             existing += (not is_new)
