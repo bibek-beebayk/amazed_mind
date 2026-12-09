@@ -353,3 +353,9 @@ p{margin:0 0 1em}
   .about-mascot{display:block}
   .about-grid{grid-template-columns:repeat(3,1fr)}
 }
+
+/* mobile "On this page" dropdown: visible chevron */
+.toc-mobile summary{justify-content:space-between;list-style:none}
+.toc-mobile summary::-webkit-details-marker{display:none}
+.toc-mobile summary::after{content:"";width:11px;height:11px;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:rotate(45deg) translateY(-3px);transition:transform .15s ease;flex-shrink:0;margin-right:4px}
+.toc-mobile[open] summary::after{transform:rotate(-135deg) translateY(-3px)}
