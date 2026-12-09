@@ -9,6 +9,8 @@ from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 
+from analytics.utils import record_search
+
 from .models import Article, Fact, Topic, Video
 
 QUICK_MAX_MINUTES = 4
@@ -87,6 +89,8 @@ def search(request):
         else:  # SQLite fallback for local development
             results = base.filter(Q(title__icontains=q) | Q(excerpt__icontains=q) | Q(body__icontains=q))
     page = Paginator(results, 12).get_page(request.GET.get("page"))
+    if q and page.number == 1:
+        record_search(request, q, page.paginator.count)
     return render(request, "search.html", {"q": q, "page": page})
 
 

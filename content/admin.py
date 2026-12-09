@@ -1,4 +1,8 @@
+from datetime import timedelta
+
 from django.contrib import admin, messages
+from django.db.models import Avg, Count, Q
+from django.utils import timezone
 from django.http import HttpResponseRedirect
 from django.urls import path, reverse
 from .youtube import YouTubeSyncError, sync_channel
@@ -24,13 +28,29 @@ class ArticleImageInline(admin.TabularInline):
 
 @admin.register(Article)
 class ArticleAdmin(admin.ModelAdmin):
-    list_display = ("title", "topic", "is_published", "is_featured", "published_at", "read_minutes", "views")
+    list_display = ("title", "topic", "is_published", "is_featured", "published_at", "views_30d", "avg_time", "read_minutes")
     list_filter = ("is_published", "is_featured", "topic")
     search_fields = ("title", "excerpt", "body")
     prepopulated_fields = {"slug": ("title",)}
     date_hierarchy = "published_at"
     autocomplete_fields = ("related_video",)
     inlines = [ArticleImageInline]
+
+    def get_queryset(self, request):
+        since = timezone.now() - timedelta(days=30)
+        recent = Q(events__kind="view", events__created_at__gte=since)
+        return super().get_queryset(request).annotate(
+            _v30=Count("events", filter=recent),
+            _t=Avg("events__seconds", filter=recent & Q(events__seconds__gt=0)))
+
+    @admin.display(description="Views (30d)", ordering="_v30")
+    def views_30d(self, obj):
+        return obj._v30
+
+    @admin.display(description="Avg time", ordering="_t")
+    def avg_time(self, obj):
+        return f"{round(obj._t)}s" if obj._t else "-"
+
     fieldsets = (
         (None, {"fields": ("title", "slug", "topic", "excerpt", "body")}),
         ("Extras", {"fields": ("takeaways", "sources", "widget", "related_video", "cover", "cover_alt")}),

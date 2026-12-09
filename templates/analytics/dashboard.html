@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Analytics - Amazed Mind{% endblock %}
+{% block robots %}noindex,nofollow{% endblock %}
+{% block a_track %}0{% endblock %}
+{% block content %}
+<section class="banner" style="background:#C2A8FF">
+  <h1>Analytics</h1>
+  <p>Private, cookie-free stats for your own site. Your staff visits are not counted.</p>
+  <div class="chips">{% for d, label in ranges %}<a class="chip{% if d == days %} active{% endif %}" href="?range={{ d }}">{{ label }}</a>{% endfor %}</div>
+</section>
+
+<div class="an-cards">
+  <div class="card an-stat"><div class="an-label">Page views</div><div class="an-num">{{ n_views }}</div>
+    {% if views_delta is not None %}<div class="an-delta {% if views_delta >= 0 %}up{% else %}down{% endif %}">{% if views_delta >= 0 %}+{% endif %}{{ views_delta }}% vs previous</div>{% endif %}</div>
+  <div class="card an-stat"><div class="an-label">Visitors</div><div class="an-num">{{ n_vis }}</div>
+    {% if vis_delta is not None %}<div class="an-delta {% if vis_delta >= 0 %}up{% else %}down{% endif %}">{% if vis_delta >= 0 %}+{% endif %}{{ vis_delta }}% vs previous</div>{% else %}<div class="an-delta">unique per day</div>{% endif %}</div>
+  <div class="card an-stat"><div class="an-label">Avg time on page</div><div class="an-num">{{ avg_label }}</div><div class="an-delta">while the tab is open</div></div>
+  <div class="card an-stat"><div class="an-label">Finished reading</div><div class="an-num">{% if finish is not None %}{{ finish }}%{% else %}-{% endif %}</div><div class="an-delta">reached 90% of a story</div></div>
+  <div class="card an-stat"><div class="an-label">Online now</div><div class="an-num">{{ live }}</div><div class="an-delta">last 5 minutes</div></div>
+</div>
+
+<div class="card box an-chart">
+  <h3>{% if days == 1 %}Today by hour{% else %}Last {{ days }} days{% endif %}</h3>
+  <div class="an-legend"><span><i class="k bar"></i>Views</span><span><i class="k line"></i>Visitors</span></div>
+  <svg viewBox="0 0 {{ chart.w }} {{ chart.h|add:22 }}" role="img" aria-label="Views and visitors over time" class="an-svg">
+    {% for p in chart.points %}<rect x="{{ p.x }}" y="{{ p.y }}" width="{{ p.w }}" height="{{ p.h }}" rx="3" fill="#C2A8FF" stroke="#1D1B3A" stroke-width="2"><title>{{ p.label }}: {{ p.v }} views, {{ p.u }} visitors</title></rect>{% endfor %}
+    <polyline points="{{ chart.line }}" fill="none" stroke="#FF6B5E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    {% for m in chart.marks %}<text x="{{ m.x }}" text-anchor="{{ m.a|default:'start' }}" y="{{ chart.h|add:16 }}" font-size="13" fill="#4B4870" font-family="Nunito,sans-serif" font-weight="700">{{ m.label }}</text>{% endfor %}
+  </svg>
+  {% if not n_views %}<p class="muted">No visits recorded yet in this period. Open the site in a private window to see your first one appear.</p>{% endif %}
+</div>
+
+<div class="an-grid">
+  <div class="card box an-wide"><h3>Top stories</h3>
+    {% if top_articles %}<div class="an-scroll"><table class="an-table"><thead><tr><th>Story</th><th>Views</th><th>Visitors</th><th>Avg time</th><th>Finished</th></tr></thead><tbody>
+    {% for a in top_articles %}<tr><td><a href="{% url 'article_detail' a.article__slug %}">{{ a.article__title }}</a><div class="muted">{{ a.article__topic__name }}</div></td><td>{{ a.v }}</td><td>{{ a.u }}</td><td>{% if a.t %}{{ a.t }}s{% else %}-{% endif %}</td><td>{% if a.finish is not None %}{{ a.finish }}%{% else %}-{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<p class="muted">Nothing yet.</p>{% endif %}</div>
+
+  <div class="card box"><h3>Where visitors come from</h3>{% include "analytics/_bars.html" with rows=sources %}</div>
+  <div class="card box"><h3>Topics</h3>{% include "analytics/_bars.html" with rows=top_topics %}</div>
+  <div class="card box"><h3>Other pages</h3>{% include "analytics/_bars.html" with rows=top_pages %}</div>
+  <div class="card box"><h3>Devices</h3>{% include "analytics/_bars.html" with rows=devices %}</div>
+  <div class="card box"><h3>Browsers</h3>{% include "analytics/_bars.html" with rows=browsers %}</div>
+  {% if countries %}<div class="card box"><h3>Countries</h3>{% include "analytics/_bars.html" with rows=countries %}</div>{% endif %}
+  <div class="card box"><h3>What people search for</h3>{% include "analytics/_bars.html" with rows=searches key="label" %}</div>
+  <div class="card box"><h3>Searches with no results</h3><p class="muted">Story ideas your readers want.</p>{% include "analytics/_bars.html" with rows=no_results key="label" %}</div>
+  <div class="card box"><h3>Clicks out of the site</h3><p class="muted">Social links, videos and share buttons.</p>{% include "analytics/_bars.html" with rows=clicks %}</div>
+</div>
+<p class="muted an-foot">All-time page views: {{ all_time }}. Raw events are kept for the retention window, then condensed into daily totals. Visitors are counted per day using an anonymous hash; no cookies and no IP addresses are stored.</p>
+{% endblock %}
