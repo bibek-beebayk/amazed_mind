@@ -126,10 +126,10 @@ YOUTUBE_CHANNEL_ID = os.environ.get("YOUTUBE_CHANNEL_ID", "")
 # Videos up to this length (seconds) are imported as Shorts. YouTube Shorts can be up to 3 minutes.
 YOUTUBE_SHORT_MAX_SECONDS = int(os.environ.get("YOUTUBE_SHORT_MAX_SECONDS", "180"))
 SOCIAL = {
-    "youtube": "https://www.youtube.com/@amazedmind2020",
-    "instagram": "https://www.instagram.com/amazedmind2020",
+    "youtube": "https://www.youtube.com/channel/UCWzP5bubf8OlJcflyVGG-qA",
+    "instagram": "https://www.instagram.com/amazedmind2020/",
     "tiktok": "https://www.tiktok.com/@amazedmind2020",
-    "facebook": "https://www.facebook.com/amazedmind2020",
+    "facebook": "https://www.facebook.com/profile.php?id=61595890897679",
 }
 
 if not DEBUG:
