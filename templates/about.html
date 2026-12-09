@@ -1,10 +1,59 @@
 {% extends "base.html" %}
 {% block title %}About - Amazed Mind{% endblock %}
+{% block description %}Amazed Mind shares amazing facts and stories that blow your mind, explained simply, in short videos and readable articles.{% endblock %}
 {% block content %}
-<section class="banner" style="background:#C2A8FF"><h1>About Amazed Mind</h1><p>Amazing facts and stories that blow your mind, explained simply.</p></section>
-<div class="prose narrow">
-  <p>Amazed Mind started as a channel of short videos. This site is the home for the longer, readable versions: stories, explainers and the math behind the wow.</p>
-  <p>Find us on <a href="{{ SOCIAL.youtube }}" target="_blank" rel="noopener noreferrer">YouTube</a>, <a href="{{ SOCIAL.instagram }}" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="{{ SOCIAL.tiktok }}" target="_blank" rel="noopener noreferrer">TikTok</a> and <a href="{{ SOCIAL.facebook }}" target="_blank" rel="noopener noreferrer">Facebook</a> at @amazedmind2020.</p>
-  <p>Found a mistake? Tell us and we will fix it.</p>
-</div>
+<section class="banner about-banner" style="background:#C2A8FF">
+  <div class="about-banner-text">
+    <div class="eyebrow">ABOUT US</div>
+    <h1>Amazing facts, explained simply</h1>
+    <p>Stories, explainers and the math behind the wow.</p>
+  </div>
+  <div class="about-mascot" aria-hidden="true">{% include "partials/mascot.html" with size=120 %}</div>
+</section>
+
+<section class="section about-intro">
+  <div class="prose">
+    <p>Amazed Mind started as a channel of short videos. This site is the home for the longer, readable versions, where we have room to show how things really work.</p>
+    <p>Every article is written to be clear first: short sections, plain words, and a quick answer up top before we go deeper.</p>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">What you will find here</h2>
+  <div class="about-grid">
+    <a class="card pop about-card" href="{% url 'home' %}">
+      <span class="about-icon" style="background:#FFC93C">📖</span>
+      <h3>Stories</h3>
+      <p>Readable articles on the facts and ideas behind our videos.</p>
+    </a>
+    <a class="card pop about-card" href="{% url 'topic_list' %}">
+      <span class="about-icon" style="background:#9BE27C">🧭</span>
+      <h3>Topics</h3>
+      <p>Browse by subject, from space to math, and pick what you are curious about.</p>
+    </a>
+    <a class="card pop about-card" href="{% url 'watch' %}">
+      <span class="about-icon" style="background:#FF8C7F">🎬</span>
+      <h3>Watch</h3>
+      <p>Prefer to watch? Our latest videos are one click away.</p>
+    </a>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">Follow Amazed Mind</h2>
+  <div class="about-social">
+    <a class="btn" style="background:#FF8C7F" href="{{ SOCIAL.youtube }}" target="_blank" rel="noopener noreferrer">YouTube</a>
+    <a class="btn" style="background:#C2A8FF" href="{{ SOCIAL.instagram }}" target="_blank" rel="noopener noreferrer">Instagram</a>
+    <a class="btn" style="background:#9BE27C" href="{{ SOCIAL.tiktok }}" target="_blank" rel="noopener noreferrer">TikTok</a>
+    <a class="btn" style="background:#8FBBFF" href="{{ SOCIAL.facebook }}" target="_blank" rel="noopener noreferrer">Facebook</a>
+  </div>
+</section>
+
+<section class="section about-fix card">
+  <div class="about-fix-icon" aria-hidden="true">🛠️</div>
+  <div>
+    <h3>Found a mistake?</h3>
+    <p>We check our facts and list our sources, but we are human. Message us on any channel above and we will fix it.</p>
+  </div>
+</section>
 {% endblock %}
