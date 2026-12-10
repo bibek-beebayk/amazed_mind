@@ -112,7 +112,7 @@ class Article(models.Model):
         toc = [(t["id"], t["name"]) for t in md.toc_tokens if t["level"] == 2]
         return html, toc
 
-    IMAGE_TAG = re.compile(r"^[ \t]*\[\[image:(\d+)\]\][ \t]*$", re.MULTILINE)
+    IMAGE_TAG = re.compile(r"^[ \t]*\[\[image:(\d+)\]\][ \t\r]*$", re.MULTILINE)
 
     def _embed_images(self, text):
         """Replace a line like [[image:12]] with a <figure> for that article image."""
