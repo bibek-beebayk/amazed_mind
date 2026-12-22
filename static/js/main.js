@@ -13,6 +13,39 @@
     });
   }
 
+  // Videos play in a pop-up player on the site. Without JS, or with Ctrl/Cmd-click, the link still opens YouTube.
+  var player = null;
+  function openPlayer(link) {
+    if (!player) {
+      player = document.createElement('dialog');
+      player.className = 'player';
+      player.innerHTML = '<div class="player-bar"><a target="_blank" rel="noopener">Watch on YouTube</a><button type="button" class="player-close" aria-label="Close video">\u2715</button></div><div class="player-frame"></div>';
+      document.body.appendChild(player);
+      player.querySelector('button').addEventListener('click', function () { player.close(); });
+      player.addEventListener('click', function (e) { if (e.target === player) player.close(); });  // click outside
+      player.addEventListener('close', function () { player.querySelector('.player-frame').textContent = ''; });  // stops playback
+    }
+    var title = link.getAttribute('data-title') || (link.querySelector('h3') || {}).textContent || 'Video';
+    var frame = document.createElement('iframe');
+    frame.title = title;
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen = true;
+    // The site sends no referrer to other hosts by default, and YouTube refuses to play without one.
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(link.getAttribute('data-video')) + '?autoplay=1&rel=0&playsinline=1';
+    player.classList.toggle('short', link.hasAttribute('data-short'));
+    player.setAttribute('aria-label', title);
+    player.querySelector('a').href = link.href;
+    player.querySelector('.player-frame').appendChild(frame);
+    player.showModal();
+  }
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest && e.target.closest('a[data-video]');
+    if (!link || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !window.HTMLDialogElement) return;
+    e.preventDefault();
+    openPlayer(link);
+  });
+
   // Copy link buttons
   document.querySelectorAll('[data-copy]').forEach(function (b) {
     b.addEventListener('click', function () {

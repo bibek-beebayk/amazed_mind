@@ -33,8 +33,8 @@
     {% if article.widget == "birthday" %}{% include "partials/widget_birthday.html" %}{% endif %}
 
     {% if article.related_video %}
-    <a class="card video-embed" href="{{ article.related_video.watch_url }}" target="_blank" rel="noopener">
-      <div class="eyebrow">PREFER TO WATCH?</div><h3>{{ article.related_video.title }}</h3><span class="muted">Opens on YouTube</span>
+    <a class="card video-embed" href="{{ article.related_video.watch_url }}" target="_blank" rel="noopener" data-video="{{ article.related_video.youtube_id }}" data-title="{{ article.related_video.title }}"{% if article.related_video.is_short %} data-short{% endif %}>
+      <div class="eyebrow">PREFER TO WATCH?</div><h3>{{ article.related_video.title }}</h3><span class="muted">Play video</span>
     </a>
     {% endif %}
 

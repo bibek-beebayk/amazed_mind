@@ -1,4 +1,4 @@
-<a href="{{ v.watch_url }}" class="card pop video-card" target="_blank" rel="noopener">
+<a href="{{ v.watch_url }}" class="card pop video-card" target="_blank" rel="noopener" data-video="{{ v.youtube_id }}"{% if v.is_short %} data-short{% endif %}>
   <div class="thumb video-thumb"><img src="{{ v.thumbnail }}" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></div>
   <div class="card-body"><h3>{{ v.title }}</h3></div>
 </a>
