@@ -62,6 +62,50 @@
   }
   if (back && toc) { back.addEventListener('click', function () { toc.open = true; }); }
 
+  // Question of the day. The answer and streak stay in this browser; the day number comes from the server.
+  var daily = document.getElementById('daily');
+  if (daily) {
+    var KEY = 'am-daily', day = Number(daily.dataset.day), qid = daily.dataset.question;
+    var choices = daily.querySelectorAll('.quiz-option');
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+    var streakEl = daily.querySelector('.daily-streak');
+    var showStreak = function () {
+      if (saved.streak && day - saved.day <= 1) {
+        streakEl.textContent = saved.streak + '-day streak';
+        streakEl.hidden = false;
+      }
+    };
+    var reveal = function (pick) {
+      var correct = daily.dataset.correct, note = daily.querySelector('.quiz-feedback');
+      choices.forEach(function (o) {
+        o.setAttribute('aria-disabled', 'true');
+        if (o.dataset.option === correct) { o.classList.add('right'); o.querySelector('.quiz-mark').textContent = '\u2713 Correct'; }
+        else if (o.dataset.option === pick) { o.classList.add('wrong'); o.querySelector('.quiz-mark').textContent = '\u2717 Your pick'; }
+      });
+      note.textContent = (pick === correct ? 'Correct! ' : 'Not quite. ') + note.dataset.explanation + ' Come back tomorrow for a new one.';
+      daily.querySelector('.daily-story').hidden = false;
+    };
+    var done = saved.day === day;
+    choices.forEach(function (option) {
+      option.addEventListener('click', function () {
+        if (done) return;
+        done = true;
+        var pick = option.dataset.option;
+        saved = { day: day, question: qid, pick: pick, streak: saved.day === day - 1 ? saved.streak + 1 : 1 };
+        try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+        reveal(pick);
+        showStreak();
+        document.dispatchEvent(new CustomEvent('am:quiz', {
+          detail: { k: 'daily', question: qid, score: pick === daily.dataset.correct ? 1 : 0 }
+        }));
+      });
+    });
+    if (done && saved.question === qid) reveal(saved.pick);
+    showStreak();
+    daily.hidden = false;
+  }
+
   // End-of-article quiz
   var quiz = document.getElementById('quiz');
   if (quiz) {

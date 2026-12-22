@@ -41,6 +41,9 @@
     {% for z in quizzes %}<tr><td><a href="{% url 'article_detail' z.article__slug %}">{{ z.article__title }}</a></td><td>{{ z.starts }}</td><td>{{ z.done }}</td><td>{% if z.score is not None %}{{ z.score|floatformat:1 }}{% else %}-{% endif %}</td></tr>{% endfor %}
     </tbody></table></div>{% else %}<p class="muted">No quiz answers yet.</p>{% endif %}</div>
 
+  <div class="card box"><h3>Question of the day</h3>
+    {% if daily.n %}<p><b>{{ daily.n }}</b> answer{{ daily.n|pluralize }}, <b>{% widthratio daily.right daily.n 100 %}%</b> correct</p>{% else %}<p class="muted">No answers yet.</p>{% endif %}</div>
+
   <div class="card box"><h3>Where visitors come from</h3>{% include "analytics/_bars.html" with rows=sources %}</div>
   <div class="card box"><h3>Topics</h3>{% include "analytics/_bars.html" with rows=top_topics %}</div>
   <div class="card box"><h3>Other pages</h3>{% include "analytics/_bars.html" with rows=top_pages %}</div>

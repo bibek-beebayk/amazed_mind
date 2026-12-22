@@ -490,3 +490,14 @@ body>.wrap{width:100%;flex:1 0 auto}
 .quiz-score{font-family:var(--head);font-weight:700;font-size:28px;margin:0 0 14px}
 .quiz-actions{display:flex;gap:10px;flex-wrap:wrap}
 .quiz-next{display:inline-block;margin-top:18px;font-weight:800;text-decoration:underline}
+
+/* question of the day */
+.daily{margin-top:18px;padding:18px;overflow:visible}
+.daily[hidden],.daily-streak[hidden],.daily-story[hidden]{display:none}
+.daily-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.daily-head .eyebrow{margin:0;font-family:var(--body)}
+.daily-streak{font-size:13px;font-weight:800;padding:2px 12px;border:3px solid var(--ink);border-radius:99px;background:var(--yellow)}
+.daily-question{font-family:var(--head);font-weight:700;font-size:21px;line-height:1.25;margin:0 0 14px}
+.daily-options{display:grid;gap:10px;margin-bottom:10px}
+.daily-story{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;font-weight:800;text-decoration:underline}
+@media (min-width:760px){.daily-options{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}

@@ -55,7 +55,7 @@
 
   // Quiz started / finished (raised by main.js)
   document.addEventListener('am:quiz', function (e) {
-    send({ k: e.detail.k, score: e.detail.score, total: e.detail.total });
+    send({ k: e.detail.k, score: e.detail.score, total: e.detail.total, question: e.detail.question });
   });
 
   // Outbound clicks: social profiles, YouTube videos, share buttons

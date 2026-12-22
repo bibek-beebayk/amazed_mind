@@ -34,6 +34,8 @@
 <section class="banner"><h1>Welcome to Amazed Mind</h1><p>No stories yet. Run <code>python manage.py seed_demo</code> or add one in the admin.</p></section>
 {% endif %}
 
+{% if daily %}{% include "partials/daily_question.html" %}{% endif %}
+
 <section class="section home-topics" aria-label="Topics">
   <h2 class="section-title">Explore by topic</h2>
   <nav class="chips topic-chips">

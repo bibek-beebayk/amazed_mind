@@ -3,9 +3,10 @@ from django.db import models
 
 class Event(models.Model):
     VIEW, SEARCH, CLICK = "view", "search", "click"
-    QUIZ_START, QUIZ_DONE = "quizstart", "quizdone"
+    QUIZ_START, QUIZ_DONE, DAILY = "quizstart", "quizdone", "daily"
     KINDS = [(VIEW, "Page view"), (SEARCH, "Search"), (CLICK, "Outbound click"),
-             (QUIZ_START, "Quiz started"), (QUIZ_DONE, "Quiz finished")]
+             (QUIZ_START, "Quiz started"), (QUIZ_DONE, "Quiz finished"),
+             (DAILY, "Question of the day answered")]
 
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     kind = models.CharField(max_length=10, choices=KINDS)
@@ -21,7 +22,7 @@ class Event(models.Model):
     seconds = models.PositiveSmallIntegerField(default=0, help_text="Active time on page")
     scroll = models.PositiveSmallIntegerField(default=0, help_text="Furthest point reached, 0-100")
     label = models.CharField(max_length=150, blank=True, help_text="Search term or click target")
-    num = models.PositiveIntegerField(default=0, help_text="Search: number of results. Quiz finished: score")
+    num = models.PositiveIntegerField(default=0, help_text="Search: number of results. Quiz finished: score. Daily question: 1 if correct")
 
     class Meta:
         indexes = [models.Index(fields=["kind", "created_at"])]

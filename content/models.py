@@ -207,6 +207,18 @@ class QuizQuestion(models.Model):
         return [(k, getattr(self, f"option_{k}")) for k, _ in self.LETTERS if getattr(self, f"option_{k}")]
 
 
+class DailyQuestion(models.Model):
+    """Which quiz question was the question of the day on each date, so none repeats early."""
+    date = models.DateField(unique=True)
+    question = models.ForeignKey(QuizQuestion, on_delete=models.CASCADE, related_name="daily_picks")
+
+    class Meta:
+        ordering = ["-date"]
+
+    def __str__(self):
+        return f"{self.date}: {self.question}"
+
+
 class Fact(models.Model):
     text = models.CharField(max_length=300)
     source_url = models.URLField(blank=True)

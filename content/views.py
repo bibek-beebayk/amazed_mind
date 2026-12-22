@@ -1,20 +1,44 @@
+import hashlib
 import mimetypes
 import re
+from datetime import date
 
 from django.conf import settings
 from django.core.files.storage import default_storage
 from django.core.paginator import Paginator
 from django.db import connection
-from django.db.models import F, Q
+from django.db.models import F, Max, Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 
 from analytics.utils import record_search
 
-from .models import Article, Fact, Topic, Video
+from .models import Article, DailyQuestion, Fact, QuizQuestion, Topic, Video
 
 QUICK_MAX_MINUTES = 4
+
+
+def daily_question(today):
+    """The same quiz question for everyone all day; every question gets a turn before any repeats."""
+    public = QuizQuestion.objects.filter(article__in=Article.published.all()).select_related("article")
+    pick = DailyQuestion.objects.filter(date=today).first()
+    if pick:
+        question = public.filter(pk=pick.question_id).first()
+        if question:
+            return question
+    ids = list(public.values_list("pk", flat=True))
+    if not ids:
+        return None
+    # When each question last ran; never-used ones sort first, in a shuffled order.
+    last_used = dict(DailyQuestion.objects.exclude(date=today).values_list("question").annotate(Max("date")))
+    chosen = min(ids, key=lambda pk: (last_used.get(pk, date.min), hashlib.sha256(str(pk).encode()).hexdigest()))
+    if pick:  # today's story was taken down
+        pick.question_id = chosen
+        pick.save(update_fields=["question"])
+    else:  # get_or_create: if two visitors arrive at once, both get the row that was saved first
+        chosen = DailyQuestion.objects.get_or_create(date=today, defaults={"question_id": chosen})[0].question_id
+    return public.get(pk=chosen)
 
 
 def home(request):
@@ -26,6 +50,8 @@ def home(request):
         or Fact.objects.first()
     return render(request, "home.html", {
         "featured": featured,
+        "daily": daily_question(today),
+        "daily_day": today.toordinal(),
         "fact": fact,
         # skip stories already shown above, so the list adds something new
         "quick": qs.filter(read_minutes__lte=QUICK_MAX_MINUTES).exclude(

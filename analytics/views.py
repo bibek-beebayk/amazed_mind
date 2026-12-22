@@ -65,6 +65,18 @@ def collect(request):
             done = kind == Event.QUIZ_DONE
             Event.objects.create(kind=kind, path=path, article_id=article_id, visitor=visitor,
                                  num=score if done else 0, label=str(total), device=utils.device_of(ua))
+    elif kind == Event.DAILY and path:
+        from content.models import QuizQuestion
+        try:
+            question = int(data.get("question", 0))
+            right = 1 if int(data.get("score", 0)) == 1 else 0
+        except (TypeError, ValueError, OverflowError):
+            return HttpResponse(status=204)
+        article_id = (QuizQuestion.objects.filter(pk=question).values_list("article_id", flat=True).first()
+                      if 0 < question < 2**31 else None)
+        if article_id:
+            Event.objects.create(kind=kind, path=path, article_id=article_id, visitor=visitor, num=right,
+                                 device=utils.device_of(ua))
     return HttpResponse(status=204)
 
 
@@ -192,6 +204,8 @@ def dashboard(request):
         "browsers": top(views, "browser", 6),
         "countries": countries,
         "quizzes": quizzes,
+        "daily": Event.objects.filter(kind=Event.DAILY, created_at__gte=start)
+                 .aggregate(n=Count("id"), right=Count("id", filter=Q(num=1))),
         "searches": s_rows[:10], "no_results": [s for s in s_rows if s["found"] == 0][:10],
         "clicks": top(clicks, "label", 10),
         "all_time": (DailyStat.objects.aggregate(s=Sum("views"))["s"] or 0)

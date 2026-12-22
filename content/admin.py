@@ -6,7 +6,7 @@ from django.utils import timezone
 from django.http import HttpResponseRedirect
 from django.urls import path, reverse
 from .youtube import YouTubeSyncError, sync_channel
-from .models import Article, ArticleImage, Fact, QuizQuestion, Topic, Video
+from .models import Article, ArticleImage, DailyQuestion, Fact, QuizQuestion, Topic, Video
 
 
 @admin.register(Topic)
@@ -91,6 +91,19 @@ class VideoAdmin(admin.ModelAdmin):
             self.message_user(request, f"YouTube sync done: {created} new video(s), {existing} already on the site.",
                               messages.SUCCESS if created else messages.INFO)
         return HttpResponseRedirect(changelist)
+
+
+@admin.register(DailyQuestion)
+class DailyQuestionAdmin(admin.ModelAdmin):
+    """A record of what ran each day. The site fills it in by itself."""
+    list_display = ("date", "question")
+    list_select_related = ("question",)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(Fact)

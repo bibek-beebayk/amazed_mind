@@ -1,0 +1,12 @@
+<section class="card daily" id="daily" data-day="{{ daily_day }}" data-question="{{ daily.pk }}" data-correct="{{ daily.correct }}" aria-labelledby="daily-title" hidden>
+  <div class="daily-head">
+    <h2 class="eyebrow" id="daily-title">QUESTION OF THE DAY</h2>
+    <span class="daily-streak" hidden></span>
+  </div>
+  <p class="daily-question">{{ daily.question }}</p>
+  <div class="daily-options">
+    {% for letter, text in daily.options %}<button type="button" class="quiz-option" data-option="{{ letter }}"><span>{{ text }}</span><span class="quiz-mark"></span></button>{% endfor %}
+  </div>
+  <p class="quiz-feedback" aria-live="polite" data-explanation="{{ daily.explanation }}"></p>
+  <a class="daily-story" href="{{ daily.article.get_absolute_url }}" hidden>Read the story: {{ daily.article.title }} &rarr;</a>
+</section>
