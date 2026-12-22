@@ -1,4 +1,5 @@
 import mimetypes
+import re
 
 from django.conf import settings
 from django.core.files.storage import default_storage
@@ -26,7 +27,9 @@ def home(request):
     return render(request, "home.html", {
         "featured": featured,
         "fact": fact,
-        "quick": qs.filter(read_minutes__lte=QUICK_MAX_MINUTES)[:4],
+        # skip stories already shown above, so the list adds something new
+        "quick": qs.filter(read_minutes__lte=QUICK_MAX_MINUTES).exclude(
+            pk__in=[a.pk for a in latest[:6]] + ([featured.pk] if featured else []))[:4],
         "latest": latest[:6],
         "popular": qs.order_by("-views")[:5],
         "videos": Video.objects.filter(is_short=False)[:3],
@@ -45,7 +48,10 @@ def article_detail(request, slug):
     if article.cover:
         cu = article.cover.url
         cover_abs = cu if cu.startswith("http") else settings.SITE_URL + cu
+    # A drop cap on a narrow letter such as "I" looks like a stray bar, so skip it there.
+    first = re.match(r"\s*<p>(?:<[^>]+>)*\s*(\w)", html)
     return render(request, "article_detail.html", {
+        "dropcap": bool(first) and first.group(1) not in "IJ",
         "article": article, "body_html": html, "toc": toc, "related": related, "cover_abs": cover_abs,
     })
 
@@ -63,7 +69,7 @@ def topic_detail(request, slug):
     elif sort == "quick":
         qs = qs.filter(read_minutes__lte=QUICK_MAX_MINUTES)
     page = Paginator(qs, 12).get_page(request.GET.get("page"))
-    chips = [("all", "All"), ("new", "Newest"), ("popular", "Most read"), ("quick", "Quick reads")]
+    chips = [("all", "All"), ("popular", "Most read"), ("quick", "Quick reads")]
     return render(request, "topic_detail.html", {"topic": topic, "page": page, "sort": sort, "chips": chips})
 
 
@@ -91,7 +97,10 @@ def search(request):
     page = Paginator(results, 12).get_page(request.GET.get("page"))
     if q and page.number == 1:
         record_search(request, q, page.paginator.count)
-    return render(request, "search.html", {"q": q, "page": page})
+    suggestions = []
+    if q and not page.paginator.count:
+        suggestions = Article.published.select_related("topic").order_by("-views", "-published_at")[:3]
+    return render(request, "search.html", {"q": q, "page": page, "suggestions": suggestions})
 
 
 def not_found(request, exception):

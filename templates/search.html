@@ -11,4 +11,10 @@
 {% if q %}<p class="muted">{{ page.paginator.count }} result{{ page.paginator.count|pluralize }} for &ldquo;{{ q }}&rdquo;</p>{% endif %}
 <div class="grid">{% for a in page %}{% include "partials/article_card.html" %}{% empty %}{% if q %}<p>Nothing found. Try another word.</p>{% endif %}{% endfor %}</div>
 {% include "partials/pagination.html" with qs="q="|add:q|add:"&" %}
+{% if suggestions %}
+<section class="section">
+  <h2 class="section-title">Popular stories</h2>
+  <div class="grid home-grid">{% for a in suggestions %}{% include "partials/article_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
 {% endblock %}

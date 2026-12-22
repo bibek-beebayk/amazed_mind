@@ -1,13 +1,34 @@
 import html as html_lib
 import math
 import re
+from functools import lru_cache
 
 import markdown
+from django.core.files.images import get_image_dimensions
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import strip_tags
 from django.utils.text import slugify
+
+
+@lru_cache(maxsize=512)
+def _image_size(storage, name):
+    """Cached (width, height). Uploaded file names are unique, so a size never changes."""
+    with storage.open(name, "rb") as f:
+        width, height = get_image_dimensions(f)
+    if not width or not height:
+        raise ValueError(f"not an image: {name}")  # raising keeps failures out of the cache
+    return width, height
+
+
+def _size_attrs(image):
+    """width/height attributes so the browser reserves space before a lazy image loads."""
+    try:
+        width, height = _image_size(image.storage, image.name)
+    except Exception:  # missing file or storage error: show the image without a reserved size
+        return ""
+    return f' width="{width}" height="{height}"'
 
 
 class Topic(models.Model):
@@ -127,7 +148,7 @@ class Article(models.Model):
             alt = html_lib.escape(img.alt or img.caption or "", quote=True)
             cap = f"<figcaption>{html_lib.escape(img.caption)}</figcaption>" if img.caption else ""
             return (f'\n\n<figure class="article-figure"><img src="{html_lib.escape(img.image.url, quote=True)}" '
-                    f'alt="{alt}" loading="lazy">{cap}</figure>\n\n')
+                    f'alt="{alt}"{_size_attrs(img.image)} loading="lazy">{cap}</figure>\n\n')
 
         return self.IMAGE_TAG.sub(figure, text)
 
