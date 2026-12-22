@@ -53,13 +53,75 @@
       var total = r.height - window.innerHeight;
       var done = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
       bar.style.transform = 'scaleX(' + done + ')';
-      if (back && toc) { back.hidden = toc.getBoundingClientRect().bottom > 0 || r.bottom < window.innerHeight / 2; }
+      if (back && toc) { back.hidden = toc.getBoundingClientRect().bottom > 0 || r.bottom < window.innerHeight / 2 ||
+        (!!quiz && quiz.getBoundingClientRect().top < window.innerHeight && quiz.getBoundingClientRect().bottom > 0); }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     onScroll();
   }
   if (back && toc) { back.addEventListener('click', function () { toc.open = true; }); }
+
+  // End-of-article quiz
+  var quiz = document.getElementById('quiz');
+  if (quiz) {
+    var questions = quiz.querySelectorAll('.quiz-q');
+    var result = quiz.querySelector('.quiz-result');
+    var share = quiz.querySelector('[data-quiz-share]');
+    var answered = 0, score = 0, started = false, finished = false;
+    var track = function (kind) {
+      document.dispatchEvent(new CustomEvent('am:quiz', { detail: { k: kind, score: score, total: questions.length } }));
+    };
+    questions.forEach(function (q) {
+      var options = q.querySelectorAll('.quiz-option');
+      var feedback = q.querySelector('.quiz-feedback');
+      options.forEach(function (option) {
+        option.addEventListener('click', function () {
+          if (q.classList.contains('done')) return;
+          q.classList.add('done');
+          var right = option.dataset.option === q.dataset.correct;
+          options.forEach(function (o) {
+            var isAnswer = o.dataset.option === q.dataset.correct;
+            o.setAttribute('aria-disabled', 'true');
+            if (isAnswer) { o.classList.add('right'); o.querySelector('.quiz-mark').textContent = '\u2713 Correct'; }
+            else if (o === option) { o.classList.add('wrong'); o.querySelector('.quiz-mark').textContent = '\u2717 Your pick'; }
+          });
+          feedback.textContent = (right ? 'Correct! ' : 'Not quite. ') + feedback.dataset.explanation;
+          if (!started) { started = true; track('quizstart'); }
+          answered++;
+          if (right) score++;
+          if (answered === questions.length) {
+            quiz.querySelector('.quiz-score').textContent = 'You scored ' + score + ' out of ' + questions.length;
+            result.hidden = false;
+            if (!finished) { finished = true; track('quizdone'); }
+          }
+        });
+      });
+    });
+    quiz.querySelector('[data-quiz-retry]').addEventListener('click', function () {
+      answered = 0; score = 0; result.hidden = true;
+      questions.forEach(function (q) {
+        q.classList.remove('done');
+        q.querySelector('.quiz-feedback').textContent = '';
+        q.querySelectorAll('.quiz-option').forEach(function (o) {
+          o.classList.remove('right', 'wrong'); o.removeAttribute('aria-disabled');
+          o.querySelector('.quiz-mark').textContent = '';
+        });
+      });
+      questions[0].querySelector('.quiz-option').focus();
+    });
+    share.addEventListener('click', function () {
+      var text = 'I scored ' + score + '/' + questions.length + ' on the "' + quiz.dataset.title + '" quiz. Can you beat it?';
+      if (navigator.share) { navigator.share({ text: text, url: quiz.dataset.url }).catch(function () {}); }
+      else if (navigator.clipboard) {
+        navigator.clipboard.writeText(text + ' ' + quiz.dataset.url).then(function () {
+          share.textContent = 'Copied!';
+          setTimeout(function () { share.textContent = 'Share score'; }, 1500);
+        });
+      }
+    });
+    quiz.hidden = false;
+  }
 
   // Birthday paradox widget: P(match) = 1 - prod((365 - i) / 365)
   var range = document.getElementById('bd-range');

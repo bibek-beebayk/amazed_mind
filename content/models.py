@@ -4,6 +4,7 @@ import re
 from functools import lru_cache
 
 import markdown
+from django.core.exceptions import ValidationError
 from django.core.files.images import get_image_dimensions
 from django.db import models
 from django.urls import reverse
@@ -174,6 +175,36 @@ class ArticleImage(models.Model):
 
     def __str__(self):
         return self.caption or f"Image {self.pk}"
+
+
+class QuizQuestion(models.Model):
+    """One multiple-choice question in the quiz at the end of an article."""
+    LETTERS = [("a", "A"), ("b", "B"), ("c", "C"), ("d", "D")]
+
+    article = models.ForeignKey(Article, on_delete=models.CASCADE, related_name="quiz_questions")
+    question = models.CharField(max_length=250)
+    option_a = models.CharField("choice A", max_length=150)
+    option_b = models.CharField("choice B", max_length=150)
+    option_c = models.CharField("choice C", max_length=150, blank=True)
+    option_d = models.CharField("choice D", max_length=150, blank=True)
+    correct = models.CharField("correct choice", max_length=1, choices=LETTERS)
+    explanation = models.CharField(max_length=300, blank=True, help_text="One line shown after answering.")
+    order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return self.question
+
+    def clean(self):
+        if self.correct and not getattr(self, f"option_{self.correct}"):
+            raise ValidationError({"correct": "The correct choice is empty."})
+
+    @property
+    def options(self):
+        """[(letter, text)] for the choices that are filled in."""
+        return [(k, getattr(self, f"option_{k}")) for k, _ in self.LETTERS if getattr(self, f"option_{k}")]
 
 
 class Fact(models.Model):

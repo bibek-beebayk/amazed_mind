@@ -53,6 +53,11 @@
   });
   window.addEventListener('pagehide', flush);
 
+  // Quiz started / finished (raised by main.js)
+  document.addEventListener('am:quiz', function (e) {
+    send({ k: e.detail.k, score: e.detail.score, total: e.detail.total });
+  });
+
   // Outbound clicks: social profiles, YouTube videos, share buttons
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href]');

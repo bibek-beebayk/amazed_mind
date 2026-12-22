@@ -1,0 +1,19 @@
+<section class="card quiz" id="quiz" aria-labelledby="quiz-title" data-title="{{ article.title }}" data-url="{{ SITE_URL }}{{ article.get_absolute_url }}" hidden>
+  <h2 class="prose-h" id="quiz-title">Quick quiz</h2>
+  <p class="muted">{{ quiz|length }} question{{ quiz|length|pluralize }} on what you just read.</p>
+  {% for q in quiz %}
+  <fieldset class="quiz-q" data-correct="{{ q.correct }}">
+    <legend>{{ forloop.counter }}. {{ q.question }}</legend>
+    {% for letter, text in q.options %}<button type="button" class="quiz-option" data-option="{{ letter }}"><span>{{ text }}</span><span class="quiz-mark"></span></button>{% endfor %}
+    <p class="quiz-feedback" aria-live="polite" data-explanation="{{ q.explanation }}"></p>
+  </fieldset>
+  {% endfor %}
+  <div class="quiz-result" hidden tabindex="-1">
+    <p class="quiz-score"></p>
+    <div class="quiz-actions">
+      <button type="button" class="btn btn-yellow" data-quiz-share>Share score</button>
+      <button type="button" class="btn" data-quiz-retry>Try again</button>
+    </div>
+    {% if related %}<a class="quiz-next" href="{{ related.0.get_absolute_url }}">Read next: {{ related.0.title }} &rarr;</a>{% endif %}
+  </div>
+</section>

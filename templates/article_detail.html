@@ -43,6 +43,8 @@
     <ul class="takeaways">{% for t in article.takeaway_list %}<li>{{ t }}</li>{% endfor %}</ul>
     {% endif %}
 
+    {% if quiz %}{% include "partials/quiz.html" %}{% endif %}
+
     {% if article.source_list %}<div class="sources"><b>Sources</b><ul>{% for s in article.source_list %}<li>{{ s|urlize }}</li>{% endfor %}</ul></div>{% endif %}
 
     <div class="author card">{% include "partials/mascot.html" with size=56 %}<div><b>Written by Amazed Mind</b><br>Found a mistake? Tell us and we will fix it.</div></div>

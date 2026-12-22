@@ -6,7 +6,7 @@ from django.utils import timezone
 from django.http import HttpResponseRedirect
 from django.urls import path, reverse
 from .youtube import YouTubeSyncError, sync_channel
-from .models import Article, ArticleImage, Fact, Topic, Video
+from .models import Article, ArticleImage, Fact, QuizQuestion, Topic, Video
 
 
 @admin.register(Topic)
@@ -26,6 +26,13 @@ class ArticleImageInline(admin.TabularInline):
         return f"[[image:{obj.pk}]]" if obj.pk else "Save first to get the code"
 
 
+class QuizQuestionInline(admin.StackedInline):
+    model = QuizQuestion
+    extra = 0
+    verbose_name_plural = "Quiz (shown at the end of the article; 3 to 5 questions works well)"
+    fields = ("question", ("option_a", "option_b"), ("option_c", "option_d"), ("correct", "order"), "explanation")
+
+
 @admin.register(Article)
 class ArticleAdmin(admin.ModelAdmin):
     list_display = ("title", "topic", "is_published", "is_featured", "published_at", "views_30d", "avg_time", "read_minutes")
@@ -34,7 +41,7 @@ class ArticleAdmin(admin.ModelAdmin):
     prepopulated_fields = {"slug": ("title",)}
     date_hierarchy = "published_at"
     autocomplete_fields = ("related_video",)
-    inlines = [ArticleImageInline]
+    inlines = [ArticleImageInline, QuizQuestionInline]
 
     def get_queryset(self, request):
         since = timezone.now() - timedelta(days=30)

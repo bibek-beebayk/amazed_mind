@@ -54,6 +54,17 @@ def collect(request):
         if label:
             Event.objects.create(kind=Event.CLICK, path=path, visitor=visitor, label=label,
                                  device=utils.device_of(ua), source="")
+    elif kind in (Event.QUIZ_START, Event.QUIZ_DONE) and path:
+        article_id = utils.article_id_for(path)
+        try:
+            total = max(0, min(50, int(data.get("total", 0))))
+            score = max(0, min(total, int(data.get("score", 0))))
+        except (TypeError, ValueError):
+            return HttpResponse(status=204)
+        if article_id and total:
+            done = kind == Event.QUIZ_DONE
+            Event.objects.create(kind=kind, path=path, article_id=article_id, visitor=visitor,
+                                 num=score if done else 0, label=str(total), device=utils.device_of(ua))
     return HttpResponse(status=204)
 
 
@@ -156,6 +167,14 @@ def dashboard(request):
     clicks = Event.objects.filter(kind=Event.CLICK, created_at__gte=start)
     countries = top(views, "country")
 
+    quizzes = list(Event.objects.filter(kind__in=[Event.QUIZ_START, Event.QUIZ_DONE], created_at__gte=start,
+                                        article__isnull=False)
+                   .values("article__title", "article__slug")
+                   .annotate(starts=Count("id", filter=Q(kind=Event.QUIZ_START)),
+                             done=Count("id", filter=Q(kind=Event.QUIZ_DONE)),
+                             score=Avg("num", filter=Q(kind=Event.QUIZ_DONE)))
+                   .order_by("-starts")[:10])
+
     ctx = {
         "days": days, "ranges": [(1, "Today"), (7, "7 days"), (30, "30 days"), (90, "90 days")],
         "n_views": n_views, "views_delta": _pct(n_views, n_prev),
@@ -172,6 +191,7 @@ def dashboard(request):
         "devices": top(views, "device", 3),
         "browsers": top(views, "browser", 6),
         "countries": countries,
+        "quizzes": quizzes,
         "searches": s_rows[:10], "no_results": [s for s in s_rows if s["found"] == 0][:10],
         "clicks": top(clicks, "label", 10),
         "all_time": (DailyStat.objects.aggregate(s=Sum("views"))["s"] or 0)

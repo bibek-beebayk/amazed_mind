@@ -52,6 +52,7 @@ def article_detail(request, slug):
     first = re.match(r"\s*<p>(?:<[^>]+>)*\s*(\w)", html)
     return render(request, "article_detail.html", {
         "dropcap": bool(first) and first.group(1) not in "IJ",
+        "quiz": list(article.quiz_questions.all()),
         "article": article, "body_html": html, "toc": toc, "related": related, "cover_abs": cover_abs,
     })
 
