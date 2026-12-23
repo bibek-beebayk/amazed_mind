@@ -10,6 +10,7 @@ DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
 SITE_URL = os.environ.get("SITE_URL", "http://localhost:8000").rstrip("/")  # your public https address, no trailing slash
 GOOGLE_SITE_VERIFICATION = os.environ.get("GOOGLE_SITE_VERIFICATION", "")  # token for Google Search Console (HTML tag method)
+GA_MEASUREMENT_ID = os.environ.get("GA_MEASUREMENT_ID", "" if DEBUG else "G-DJ98C1QZEL").strip()  # Google Analytics 4; set it empty to turn it off
 # In-app analytics: salt for the anonymous daily visitor hash (set a long random value in production)
 ANALYTICS_SALT = os.environ.get("ANALYTICS_SALT") or SECRET_KEY
 ANALYTICS_RETENTION_DAYS = int(os.environ.get("ANALYTICS_RETENTION_DAYS", "90"))

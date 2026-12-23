@@ -13,4 +13,5 @@ def site(request):
         "SITE_URL": settings.SITE_URL,
         "CANONICAL_URL": canonical,
         "GOOGLE_SITE_VERIFICATION": settings.GOOGLE_SITE_VERIFICATION,
+        "GA_MEASUREMENT_ID": settings.GA_MEASUREMENT_ID,
     }
